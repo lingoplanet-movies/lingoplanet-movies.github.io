@@ -134,68 +134,85 @@ function topBar(){
   ${USER?`<button class="avatar" id="meBtn" aria-label="My account">${H(ini)}</button>`:`<button class="pill white" id="signIn">Sign in</button>`}</header>
   ${ONLINE?'':`<div class="demo ar">وضع تجربة: لسه مفيش Firebase متوصل، والداتا بتتحفظ في المتصفح ده بس.</div>`}`;
 }
-function shell(inner){app.innerHTML=`${posterWall()}<div class="mv ${arOn()?'':'noar'}">${topBar()}${inner}<footer class="foot">Lingo Planet Movies · Learn English through movies · Diaa Magdy</footer></div>`;window.scrollTo(0,0);}
+function shell(inner){app.innerHTML=`<div class="mv ${arOn()?'':'noar'}">${topBar()}${inner}<footer class="foot">Lingo Planet Movies · Learn English through movies · Diaa Magdy</footer></div>`;window.scrollTo(0,0);}
 
 /* ---------- pages ---------- */
-function library(){
- const last=LS.get('lpm-last',null),lf=last&&FD(last.f),ld=lf&&DATA(lf.id);
- shell(`<section class="lobby"><img class="lobbg" src="img/decor/audience.jpg" alt=""><div class="beams"></div>
-   ${marquee('Now showing')}
+const TABS=[['words','Words','الكلمات'],['expr','Expressions','التعبيرات'],['slang','Slang','السلانج'],['idioms','Idioms','الإيديمز'],['gram','Grammar','الجرامر'],['speak','Speaking','الكلام'],['quiz','Quiz','الكويز']];
+const progOf=(fid,n)=>(PROFILE&&PROFILE.prog||{})[fid+'/'+n];
+const lvOpen=k=>isAdmin()||subOf(PROFILE,k.id).active;
+let SP=null,spTimer=null,sceneTab='words';
+function welcome(){
+ if(sessionStorage.getItem('lpm-hi'))return;
+ const w=document.createElement('div');w.className='hello';
+ w.innerHTML=`<div class="cur l"></div><div class="cur r"></div><div class="hin"><div class="marq"><span class="bulbs"></span><b>NOW SHOWING</b><span class="bulbs"></span></div><div class="hlogo"><i>▶</i>Lingo Planet <em>Movies</em></div><p class="ar">اتعلم إنجليزي من الأفلام</p><button class="btn red" id="enter">🎬 Let's watch!</button></div>`;
+ document.body.appendChild(w);
+ w.querySelector('#enter').onclick=()=>{try{sessionStorage.setItem('lpm-hi','1')}catch(e){}
+  try{const A=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0,A.currentTime+i*.12);g.gain.linearRampToValueAtTime(.18,A.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+i*.12+.6);o.connect(g).connect(A.destination);o.start(A.currentTime+i*.12);o.stop(A.currentTime+i*.12+.7);});}catch(e){}
+  setTimeout(()=>say('Welcome to Lingo Planet Movies! Lights, camera… English!'),500);
+  w.classList.add('open');setTimeout(()=>w.remove(),1600);};
+}
+function home(){
+ shell(`<section class="lobby"><div class="beams"></div>${marquee('Now showing')}
    <h1>Learn English<br>through <em>movies</em></h1>
-   <p class="ar lob-ar">اتعلم إنجليزي من الأفلام: اتفرج على المشهد، وافهم الكلمات والسلانج والجرامر، واتكلم.</p>
-   ${USER?'':`<div class="btns" style="justify-content:center"><button class="btn red" id="signIn2">Sign in · سجّل</button></div>`}
-${seats}</section>
-  ${(SET.freeFilms||[]).length?`<section class="sec"><h2>🎁 Free films · أفلام مجانية</h2><div class="pgrid">${FILMS.filter(isFree).map(x=>poster(x,'f')).join('')}</div></section>`:''}
-  ${PACKS.map(k=>{const st=subOf(PROFILE,k.id);return `<section class="sec pack" style="--pc:${k.c}"><div class="phead"><h2>🎟️ ${H(k.name)}</h2><span class="ar">${H(k.ar)} · ${k.films.length} ${k.films.length===1?"فيلم":"أفلام"}</span>${isAdmin()||st.active?'<b class="pon">✅ مشترك</b>':''}</div><div class="pgrid">${k.films.map(FD).filter(Boolean).map(x=>poster(x,k.id)).join('')}</div></section>`;}).join('')}
-  ${ld&&ld.scenes[last.s]?`<section class="sec"><h2>Continue watching</h2><div class="row"><a class="scene on" href="#film/${lf.id}/${last.s+1}"><div class="thumb" style="background:linear-gradient(135deg,${ld.scenes[last.s].c},#111)">${last.s+1}<small>▶ ${H(lf.t)}</small></div><div class="info"><b>${H(ld.scenes[last.s].t)}</b><span>Scene ${last.s+1} of ${ld.scenes.length}</span></div></a></div></section>`:''}
-  <section class="sec"><h2>Easy to start</h2><div class="row">${FILMS.filter(x=>/Easy|All/.test(x.lv)).map(x=>poster(x,'e')).join('')}</div></section>
-  <section class="sec how"><h2>How it works</h2><div class="steps">
-   <div><b>1</b><h3>Watch</h3><p>Every scene plays inside the app with English subtitles. Free for everyone.</p></div>
-   <div><b>2</b><h3>Learn</h3><p>For subscribers: key words, slang, idioms and grammar, with the exact moment each one is said.</p></div>
-   <div><b>3</b><h3>Speak</h3><p>Discussion questions, role-plays and a quiz for every scene.</p></div></div></section>`);
+   <p class="ar lob-ar">اختار المستوى، وبعدين الفيلم، وبعدين المشهد… واتفرج واتعلم.</p>
+   <div class="levels">${PACKS.map((k,i)=>{const n=k.films.length,open=lvOpen(k);return `<a class="lvcard ${n?'':'soon'}" href="${n?'#level/'+k.id:'#'}" data-lv="${k.id}" style="--lc:${k.c}">
+     <div class="lvnum">${i+1}</div><div class="lvtx"><b>${H(k.name)}</b><span class="ar">${H(k.ar)}</span><small>${n?n+(n===1?' film':' films'):'Coming soon · قريبًا'}</small></div>
+     <span class="lvst">${n?(open?'✅':'🔒'):'⏳'}</span>
+     <div class="lvposters">${k.films.slice(0,3).map(FD).filter(Boolean).map(f=>`<div class="mini">${media(f,'m'+f.id)}</div>`).join('')}</div></a>`;}).join('')}</div>${seats}</section>
+  ${(SET.freeFilms||[]).length?`<section class="sec"><h2>🎁 Free films · أفلام مجانية</h2><div class="tiles">${FILMS.filter(isFree).map(filmTile).join('')}</div></section>`:''}`);
+ welcome();
+}
+function filmTile(f){const D=DATA(f.id),n=D?D.scenes.length:0,done=D?D.scenes.filter((_,i)=>progOf(f.id,i+1)!=null).length:0;
+ return `<a class="ftile ${D?'':'soon'}" href="#film/${f.id}" data-film="${f.id}">${media(f,'t'+f.id)}<div class="ftt"><b>${H(f.t)}</b><span>${n?n+(n===1?' scene':' scenes'):'Coming soon'}</span></div>${isFree(f)?'<span class="free">FREE</span>':''}${n?`<div class="fbar"><i style="width:${Math.round(done/n*100)}%"></i></div>`:''}</a>`;}
+function levelPage(id){
+ const k=PK(id);if(!k)return home();const i=PACKS.indexOf(k),open=lvOpen(k);
+ shell(`<section class="sec phd" style="--lc:${k.c}"><a class="back" href="#">← Levels</a>
+   <div class="phrow"><div class="lvnum big">${i+1}</div><div><h1>${H(k.name)}</h1><p class="ar">${H(k.ar)} · ${k.films.length} ${k.films.length===1?'فيلم':'أفلام'}</p></div><span class="lvst">${open?'✅ مشترك':'🔒 الشرح بالاشتراك'}</span></div></section>
+  <section class="sec"><div class="tiles">${k.films.map(FD).filter(Boolean).map(filmTile).join('')}</div>
+  ${open?'':`<div class="note ar">🎬 المشاهد متاحة للكل. الشرح (الكلمات والتعبيرات والجرامر والكويز) بيتفتح لما تشترك في ${H(k.ar)}.</div>`}</section>`);
 }
 function filmPage(){
+ const D=DATA(film.id),k=packOf(film);
+ shell(`<section class="fhero">${media(film,'fh',1)}<div class="fshade"></div><div class="fhtx"><a class="back" href="${k?'#level/'+k.id:'#'}">← ${k?H(k.name):'Levels'}</a><h1 class="ctitle">${H(film.t)}</h1><p>${H(film.blurb||'')}</p><p class="ar arx">${H(film.ar||'')}</p></div></section>
+  <section class="sec"><h2>Scenes · المشاهد</h2><div class="stiles">${D.scenes.map((s,i)=>{const b=progOf(film.id,i+1);return `<a class="stile" href="#film/${film.id}/${i+1}"><div class="sth"><img src="https://i.ytimg.com/vi/${s.yt}/hqdefault.jpg" alt="" loading="lazy"><span class="sn">Scene ${i+1}</span>${b!=null?`<span class="sok">✓ ${b}%</span>`:''}<span class="spl">▶</span></div><div class="stt"><b>${H(s.t)}</b><span>${H(s.g)}</span></div></a>`;}).join('')}</div></section>`);
+}
+function scenePage(){
  const D=DATA(film.id),s=D.scenes[cur];LS.set('lpm-last',{f:film.id,s:cur});
- shell(`<section class="hero">${heroBg(film,'fh')}<div class="beams"></div>${seats}<div class="htxt">
-   <a class="back" href="#">← All films</a>
-   <span class="badge">Scene ${cur+1} of ${D.scenes.length}</span><h1>${H(film.t)}</h1>
-   <div class="meta"><b>${H(film.lv)}</b><span>${H(film.st)} · ${film.y}</span><span>English subtitles</span></div>
-   <h3>${H(s.t)}</h3><p>${H(s.sum)}</p><p class="ar arx">${H(s.ar)}</p>
-   <div class="btns"><a class="btn white" data-play="scene" href="${ytUrl(s.yt)}">▶ Play scene</a><button class="btn ghost" id="goLesson">Start the lesson</button></div></div></section>
-  <section class="sec"><h2>${H(film.t)} · Scenes</h2><div class="row">${D.scenes.map((x,i)=>{const b=(PROFILE&&PROFILE.prog||{})[film.id+'/'+(i+1)];return `<a class="scene ${i===cur?'on':''}" href="#film/${film.id}/${i+1}"><div class="thumb" style="background:linear-gradient(135deg,${x.c},#111)">${i+1}<small>▶ Scene ${i+1}</small>${b!=null?`<em class="done">✓ ${b}%</em>`:''}</div><div class="info"><b>${H(x.t)}</b><span>${H(x.g)}</span></div></a>`;}).join('')}</div></section>
-  <section class="sec" id="lesson"><h2>Scene ${cur+1} lesson · ${H(s.t)}</h2>
-   <div class="tabs">${[['words','Key words'],['expr','Expressions & slang'],['gram','Grammar'],['speak','Speaking'],['quiz','Quiz']].map(([k,n])=>`<button data-tab="${k}" aria-selected="${k===tab}">${n}</button>`).join('')}</div>
+ shell(`<section class="scn"><div class="scnhead"><a class="back" href="#film/${film.id}">← ${H(film.t)}</a><h2>Scene ${cur+1} · ${H(s.t)}</h2></div>
+   <div class="vwrap"><div class="vbox"><div id="ytp"></div></div></div>
+   <p class="ssum">${H(s.sum)}</p><p class="ar arx ssum">${H(s.ar)}</p>
+   <div class="tabs stabs">${TABS.map(([k,n,a])=>`<button data-tab="${k}" aria-selected="${k===sceneTab}">${n}<small class="arx ar"> ${a}</small></button>`).join('')}</div>
    <div id="panel"></div>
-   <p class="src">Scenes are official clips from YouTube, with English subtitles. The short lines under each expression are written from the film to help you remember where it was said.</p></section>
-  <section class="sec"><h2>More films</h2><div class="row">${FILMS.filter(x=>x!==film).map(x=>poster(x,'m')).join('')}</div></section>`);
+   <div class="snav">${cur>0?`<a class="btn ghost" href="#film/${film.id}/${cur}">← Scene ${cur}</a>`:'<span></span>'}${cur<D.scenes.length-1?`<a class="btn red" href="#film/${film.id}/${cur+2}">Scene ${cur+2} →</a>`:''}</div></section>`);
+ SP=null;loadYT().then(()=>{if(!$('#ytp'))return;SP=new YT.Player('ytp',{videoId:s.yt,playerVars:{cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1,modestbranding:1}});});
  panel();
 }
-function gatePage(f){
- shell(`<section class="hero">${heroBg(f,'gh')}<div class="htxt"><a class="back" href="#">← All films</a><span class="badge">Members only</span><h1>${H(f.t)}</h1>
-   <div class="meta"><b>${H(f.lv)}</b><span>${H(f.st)} · ${f.y}</span>${DATA(f.id)?`<span>${DATA(f.id).scenes.length} scenes</span>`:''}</div><p>${H(f.blurb)}</p><p class="ar arx">${H(f.ar)}</p></div></section>
-  <section class="sec">${lockCard(f)}</section>`);
-}
+function clipOf(type,i){const c=SET.clips[`${film.id}/${cur+1}/${type}/${i}`]||(type==='expr'?SET.clips[`${film.id}/${cur+1}/${i}`]:null);return c&&c[0]!=null&&c[1]!=null?c:null;}
+function hearIt(type,i){const c=clipOf(type,i);if(!c||!SP||!SP.seekTo)return toast('Loading the video…');
+ clearTimeout(spTimer);SP.seekTo(Math.max(0,c[0]-0.3),true);SP.playVideo();$('.vwrap').scrollIntoView({behavior:'smooth',block:'start'});
+ spTimer=setTimeout(()=>{try{SP.pauseVideo()}catch(e){}},(c[1]-c[0]+0.8)*1000);}
 function lockCard(f){f=f||film;
- const D=DATA(f.id),n=D.scenes.length,tw=D.scenes.reduce((a,x)=>a+x.words.length,0),te=D.scenes.reduce((a,x)=>a+x.expr.length,0);
- const inside=`<ul class="inside"><li>${n} scenes from the film, about 30 minutes</li><li>${tw} key words with definitions and pronunciation</li><li>${te} expressions and slang, with the exact moment they are said</li><li>Grammar, speaking questions, role-plays and a quiz for every scene</li></ul>`;
+ const D=DATA(f.id),s=D.scenes[cur]||D.scenes[0];
+ const inside=`<ul class="inside"><li>${s.words.length} key words with pronunciation and meaning</li><li>${(s.expr||[]).length+(s.slang||[]).length+(s.idioms||[]).length} expressions, slang and idioms, with the exact moment they are said</li><li>Grammar, speaking questions and a quiz</li></ul>`;
  if(!USER&&isFree(f)) return `<div class="lock"><div class="lk">🎁</div><h3>This film is FREE</h3><p class="ar">الفيلم ده مجاني! سجّل بالجيميل بس، ويتفتحلك الشرح كله على طول.</p>${inside}<button class="btn red" id="signIn3">Sign in with Google</button></div>`;
- if(!USER) return `<div class="lock"><div class="lk">🔒</div><h3>Sign in to start the lessons</h3><p class="ar">المشاهد متاحة للكل. سجّل بالجيميل واشترك عشان يتفتحلك الشرح: الكلمات والتعبيرات والجرامر والكويز.</p>${inside}<button class="btn red" id="signIn3">Sign in with Google</button></div>`;
+ if(!USER) return `<div class="lock"><div class="lk">🔒</div><h3>Sign in to start the lesson</h3><p class="ar">الفيديو متاح للكل. سجّل بالجيميل واشترك عشان يتفتحلك الشرح.</p>${inside}<button class="btn red" id="signIn3">Sign in with Google</button></div>`;
  if(!PROFILE) return `<div class="lock"><div class="lk">✍️</div><h3>Finish your sign-up</h3><button class="btn red" id="toProfile">Complete my info</button></div>`;
  const pk=packOf(f),st=subOf(PROFILE,pk&&pk.id);
- const msg=`السلام عليكم 👋\nعايز أشترك في باقة ${pk?pk.name+' ('+pk.ar+')':''} في Lingo Planet Movies.\nالاسم: ${PROFILE.name}\nالجيميل: ${PROFILE.email}\nالموبايل: ${PROFILE.phone||''}`;
- return `<div class="lock"><div class="lk">🎟️</div><h3>${PROFILE.status==='blocked'?'Your account is paused':st.expired?'Your subscription ended':(pk?`Subscribe to the ${H(pk.name)} pack`:'Subscribe to open the lessons')}</h3>
-  <p class="ar">${PROFILE.status==='blocked'?'حسابك متوقف. كلّم الأدمن.':st.expired?'اشتراكك خلص. جدّده من الأدمن على الواتساب.':`الفيلم ده في ${pk?H(pk.ar):'باقة'} (10 أفلام). ادفع اشتراك الباقة وابعت سكرين الدفع مع الجيميل بتاعك للأدمن على الواتساب، وهتتفتحلك الأفلام العشرة على طول.`}</p>
+ const msg=`السلام عليكم 👋\nعايز أشترك في ${pk?pk.ar:''} في Lingo Planet Movies.\nالاسم: ${PROFILE.name}\nالجيميل: ${PROFILE.email}\nالموبايل: ${PROFILE.phone||''}`;
+ return `<div class="lock"><div class="lk">🎟️</div><h3>${PROFILE.status==='blocked'?'Your account is paused':st.expired?'Your subscription ended':(pk?`Subscribe to ${H(pk.name)}`:'Subscribe')}</h3>
+  <p class="ar">${PROFILE.status==='blocked'?'حسابك متوقف. كلّم الأدمن.':st.expired?'اشتراكك خلص. جدّده من الأدمن على الواتساب.':`الفيلم ده في ${pk?H(pk.ar):''}. ابعت سكرين الدفع مع الجيميل بتاعك للأدمن على الواتساب، وهيتفتحلك الشرح في كل أفلام المستوى.`}</p>
   ${inside}<div class="mail" dir="ltr">${H(PROFILE.email)}</div>${contactBtns(msg)}<button class="btn ghost" id="refresh">🔄 دفعت؟ اضغط هنا بعد التفعيل</button></div>`;
 }
-function wordCard(w,ipa,l,ar,ex,D){return `<div class="wc" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(w)}" aria-label="Listen to ${H(w)}">🔊</button><div class="w">${H(w)}</div><div class="ipa">${H(ipa)}</div><p class="def">${H(D.def[w]||'')}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(ex)}</p></div>`;}
+const hearBtn=(type,i)=>clipOf(type,i)?`<button class="hear" data-hear="${type}:${i}">🎬 Hear it in the movie <small>${fmtT(clipOf(type,i)[0])}</small></button>`:'';
 function panel(){
- const P=$('#panel');if(!P)return;const D=DATA(film.id),s=D.scenes[cur];
+ const P=$('#panel');if(!P)return;const s=DATA(film.id).scenes[cur];
  if(!canLearn(film)){P.innerHTML=lockCard();return;}
- if(tab==='words')P.innerHTML=Object.keys(LVC).map(k=>`<div class="lvh"><i style="background:${LVC[k][1]}"></i>${LVC[k][0]}</div><div class="row">${s.words.filter(w=>w[2]===k).map(w=>wordCard(...w,D)).join('')}</div>`).join('');
- if(tab==='expr')P.innerHTML=`<div class="row">${s.expr.map(([e,l,ar,use,line],i)=>{const c0=SET.clips[`${film.id}/${cur+1}/${i}`],c=c0&&c0[0]!=null&&c0[1]!=null?c0:null;return `<div class="wc ec" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(e)}" aria-label="Listen">🔊</button><div class="ipa">${LVC[l][0]}</div><div class="w">${H(e)}</div>${line?`<div class="line"><span>🎬 In the scene${c?' · at '+fmtT(c[0]):''}</span>“${H(line)}”</div>`:''}<p class="def">${H(D.exd[e]||'')}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(use)}</p>${c?`<button class="moment" data-clip="${i}">▶ Watch the moment <small>${fmtT(c[0])}–${fmtT(c[1])}</small></button>`:line?`<a class="replay" data-play="scene" href="${ytUrl(s.yt)}">↺ Listen again in the scene</a>`:''}</div>`;}).join('')}</div>`;
- if(tab==='gram')P.innerHTML=`<div class="gg">${s.gram.map(g=>`<div class="gc"><small>${g.lv}</small><h3>${H(g.t)}</h3><p>${H(g.d)}</p><table>${g.rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join('')}</table><div class="tip">${H(g.tip)}</div></div>`).join('')}</div>`;
- if(tab==='speak'){const sp=s.speak;P.innerHTML=`<div class="gg">${[['Easy',sp.easy],['Medium',sp.med],['Advanced',sp.adv]].map(([n,a])=>`<div class="gc"><h3>${n}</h3><ul>${a.map(x=>`<li>${H(x)}</li>`).join('')}</ul></div>`).join('')}<div class="gc role"><h3>Role-play: ${H(sp.role[0])}</h3><ul>${sp.role.slice(1).map(x=>`<li>${H(x)}</li>`).join('')}</ul></div></div>`;}
- if(tab==='quiz'){score=0;const best=(PROFILE&&PROFILE.prog||{})[film.id+'/'+(cur+1)];P.innerHTML=`<div class="qh"><span id="score">0 / ${s.quiz.length}</span>${best!=null?`<small>Best: ${best}%</small>`:''}<button class="btn blue" id="qReset">Start again</button></div>${s.quiz.map((x,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${H(x[0])}</p><div class="opts">${x[1].map((o,j)=>`<button data-j="${j}">${H(o)}</button>`).join('')}</div><div class="fb"></div></div>`).join('')}`;}
+ const t=sceneTab;
+ if(t==='words')P.innerHTML=`<div class="cards">${s.words.map(([w,ipa,l,ar,def,ex],i)=>`<div class="wc" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(w)}" aria-label="Listen to ${H(w)}">🔊</button><div class="ipa">${LVC[l][0]}</div><div class="w">${H(w)}</div><div class="ipa">${H(ipa)}</div><p class="def">${H(def)}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(ex)}</p>${hearBtn('words',i)}</div>`).join('')}</div>`;
+ if(t==='expr'||t==='slang'||t==='idioms'){const L=s[t]||[];P.innerHTML=L.length?`<div class="cards">${L.map(([e,ar,def,use,line],i)=>`<div class="wc ec" style="--c:${t==='slang'?'#ff6b81':t==='idioms'?'#a34cff':'#ffc85c'}"><button class="say" data-say="${H(e)}" aria-label="Listen">🔊</button><div class="w">${H(e)}</div>${line?`<div class="line"><span>🎬 In the scene</span>“${H(line)}”</div>`:''}<p class="def">${H(def)}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(use)}</p>${hearBtn(t,i)}</div>`).join('')}</div>`:'<p class="mut">Nothing here for this scene.</p>';}
+ if(t==='gram')P.innerHTML=`<div class="gg">${s.gram.map(g=>`<div class="gc"><small>${g.lv}</small><h3>${H(g.t)}</h3><p>${H(g.d)}</p><table>${g.rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join('')}</table><div class="tip">${H(g.tip)}</div></div>`).join('')}</div>`;
+ if(t==='speak'){const sp=s.speak;P.innerHTML=`<div class="gg">${[['Easy',sp.easy],['Medium',sp.med],['Advanced',sp.adv]].map(([n,a])=>`<div class="gc"><h3>${n}</h3><ul>${a.map(x=>`<li>${H(x)}</li>`).join('')}</ul></div>`).join('')}<div class="gc role"><h3>Role-play: ${H(sp.role[0])}</h3><ul>${sp.role.slice(1).map(x=>`<li>${H(x)}</li>`).join('')}</ul></div></div>`;}
+ if(t==='quiz'){score=0;const best=progOf(film.id,cur+1);P.innerHTML=`<div class="qh"><span id="score">0 / ${s.quiz.length}</span>${best!=null?`<small>Best: ${best}%</small>`:''}<button class="btn blue" id="qReset">Start again</button></div>${s.quiz.map((x,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${H(x[0])}</p><div class="opts">${x[1].map((o,j)=>`<button data-j="${j}">${H(o)}</button>`).join('')}</div><div class="fb"></div></div>`).join('')}`;}
 }
 function answer(btn){
  const card=btn.closest('.q');if(card.dataset.done)return;card.dataset.done=1;
@@ -219,7 +236,7 @@ function profileForm(){
   try{await API.register(n,ph);LS.set('lpm-newreg',1);if(location.hash!=='#account')location.hash='#account';else render();}catch(err){console.warn(err);$('#perr').textContent='حصلت مشكلة، جرّب تاني';}};
 }
 function account(){
- if(!USER)return library();if(!PROFILE)return profileForm();
+ if(!USER)return home();if(!PROFILE)return profileForm();
  const act=anyActive(PROFILE);const prog=PROFILE.prog||{};
  const msg=`السلام عليكم 👋\nسجّلت في Lingo Planet Movies وعايز أفعّل اشتراكي.\nالاسم: ${PROFILE.name}\nالجيميل: ${PROFILE.email}\nالموبايل: ${PROFILE.phone||''}`;
  shell(`<section class="sec auth"><div class="card">
@@ -235,7 +252,7 @@ function account(){
 /* ---------- admin dashboard ---------- */
 let ADM={pk:{},tab:'students',filter:'pending',q:'',list:[],ceFilm:'zootopia',ceScene:1};
 async function admin(){
- if(!isAdmin())return library();
+ if(!isAdmin())return home();
  shell(`<section class="sec adm"><div class="ahead"><h2>Dashboard</h2><div class="tabs">${[['students','Students · الطلاب'],['films','Films · الأفلام'],['clips','Clips · اللقطات'],['settings','Settings · الإعدادات']].map(([k,n])=>`<button data-atab="${k}" aria-selected="${ADM.tab===k}">${n}</button>`).join('')}</div></div><div id="apanel"><p class="mut">Loading…</p></div></section>`);
  if(ADM.tab==='students'){try{ADM.list=await API.students();}catch(e){$('#apanel').innerHTML=`<p class="noc">Couldn't load students: ${H(e.message)}</p>`;return;}studentsPanel();}
  if(ADM.tab==='clips')clipsPanel();
@@ -305,10 +322,11 @@ function render(){
  if(USER&&!PROFILE&&!isAdmin()) return profileForm();
  if(h==='admin')return admin();
  if(h==='account')return account();
+ const lv=/^level\/(\w+)$/.exec(h);if(lv)return levelPage(lv[1]);
  const m=/^film\/([\w-]+)(?:\/(\d+))?$/.exec(h);
- if(m){const f=FD(m[1]);if(!f)return library();if(!ready(f)){library();return toast(`🎬 ${f.t} — coming soon · قريب جدًا`);}
-  if(film!==f){film=f;cur=0;}const n=+m[2],L=DATA(f.id).scenes.length;cur=n>=1&&n<=L?n-1:0;return filmPage();}
- return library();
+ if(m){const f=FD(m[1]);if(!f)return home();if(!ready(f)){home();return toast(`🎬 ${f.t} — coming soon · قريب جدًا`);}
+  film=f;const L=DATA(f.id).scenes.length;if(!m[2])return filmPage();const n=+m[2];cur=n>=1&&n<=L?n-1:0;return scenePage();}
+ return home();
 }
 
 /* ---------- events ---------- */
@@ -320,14 +338,12 @@ document.addEventListener('click',async e=>{
  if(c('#logout2')){await API.logout();location.hash='';return render();}
  if(c('#refresh')){await API.refresh();toast(canLearn()?'✅ Open!':'Not active yet · لسه متفعّلش');return render();}
  if(c('#pEdit')||c('#toProfile'))return profileForm();
- const pl=c('[data-play]');if(pl){e.preventDefault();const s=DATA(film.id).scenes[cur];return play(s.yt,null,null,s.t);}
- const mo=c('[data-clip]');if(mo){const s=DATA(film.id).scenes[cur],k=SET.clips[`${film.id}/${cur+1}/${mo.dataset.clip}`];return play(s.yt,Math.max(0,k[0]-1),k[1]+1,s.t);}
- if(c('#goLesson'))return $('#lesson').scrollIntoView({behavior:'smooth'});
  if(c('#px')||t.id==='player')return closePlayer();
  if(c('#mx')||t.id==='modal')return closeModal();
  const sf=c('[data-film]');if(sf&&!ready(FD(sf.dataset.film))){e.preventDefault();return toast(`🎬 ${FD(sf.dataset.film).t} — coming soon · قريب جدًا`);}
  const sy=c('[data-say]');if(sy)return say(sy.dataset.say);
- const tb=c('[data-tab]');if(tb){tab=tb.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===tb));return panel();}
+ const tb=c('[data-tab]');if(tb){sceneTab=tb.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===tb));return panel();}
+ const hr=c('[data-hear]');if(hr){const [ty,i]=hr.dataset.hear.split(':');return hearIt(ty,+i);}
  if(c('#qReset'))return panel();
  const ob=c('.q .opts button');if(ob)return answer(ob);
  /* admin */
@@ -352,7 +368,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='ceS'){ADM.ceScene=+e.target.value;clipsPanel();}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();closeModal();}});
-window.addEventListener('hashchange',()=>{tab=/^#film/.test(location.hash)?tab:'words';render();});
+window.addEventListener('hashchange',()=>{clearTimeout(spTimer);render();});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 API.init(render);
 window.LPM={render,API};

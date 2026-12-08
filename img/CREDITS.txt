@@ -1,1 +1,2 @@
 Photos in img/films and img/decor: Unsplash (unsplash.com), used under the Unsplash License (free for commercial use).
+img/films/zootopia.jpg, img/films/harry-potter.jpg: original graphics made for Lingo Planet Movies (Canva AI image / hand-drawn SVG). No film artwork used.

@@ -2,9 +2,14 @@
 window.FILMS=[
  {id:'zootopia',img:'img/films/zootopia.jpg',tag:'Anyone can be anything',t:'Zootopia',y:2016,st:'Disney',lv:'All levels',art:'city',c:['#1b1446','#7a2a4e'],
   blurb:'A small bunny becomes a big-city police officer and teams up with a clever fox. Funny, fast and full of everyday English.',
-  ar:'أرنبة صغيرة بتبقى ظابطة في مدينة كبيرة وبتشتغل مع ثعلب ذكي. فيلم مضحك ومليان إنجليزي بنستخدمه كل يوم.'}
+  ar:'أرنبة صغيرة بتبقى ظابطة في مدينة كبيرة وبتشتغل مع ثعلب ذكي. فيلم مضحك ومليان إنجليزي بنستخدمه كل يوم.'},
+ {id:'harry-potter',img:'img/films/harry-potter.jpg',tag:'The magic begins',t:'Harry Potter',y:2001,st:'Warner Bros.',lv:'All levels',art:'magic',c:['#120d2e','#3b2a6b'],
+  blurb:'A boy learns he is a wizard and goes to a school of magic. Classes, spells, friends and a lot of clear British English.',
+  ar:'ولد بيعرف إنه ساحر وبيروح مدرسة سحر. حصص وتعاويذ وأصحاب وإنجليزي بريطاني واضح.'}
 ];
-/* Packages: 10 mixed films each. A student subscribes to a package; free films are outside packages. */
+/* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
- {id:'p1',name:'Premiere',ar:'الباقة الأولى · العرض الأول',c:'#e23b4e',films:['zootopia']}
+ {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter']},
+ {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:[]},
+ {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
