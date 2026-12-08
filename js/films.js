@@ -3,7 +3,7 @@ window.FILMS=[
  {id:'zootopia',img:'img/films/zootopia-city.jpg',tag:'Anyone can be anything',t:'Zootopia',y:2016,st:'Disney',lv:'All levels',art:'city',c:['#1b1446','#7a2a4e'],
   blurb:'A small bunny becomes a big-city police officer and teams up with a clever fox. Funny, fast and full of everyday English.',
   ar:'أرنبة صغيرة بتبقى ظابطة في مدينة كبيرة وبتشتغل مع ثعلب ذكي. فيلم مضحك ومليان إنجليزي بنستخدمه كل يوم.'},
- {id:'harry-potter',img:'img/films/magic-castle.jpg',tag:'The magic begins',t:'Harry Potter',y:2001,st:'Warner Bros.',lv:'All levels',art:'magic',c:['#120d2e','#3b2a6b'],
+ {id:'harry-potter',img:'img/films/magic-hall.jpg',tag:'The magic begins',t:'Harry Potter',y:2001,st:'Warner Bros.',lv:'All levels',art:'magic',c:['#120d2e','#3b2a6b'],
   blurb:'A boy learns he is a wizard and goes to a school of magic. Classes, spells, friends and a lot of clear British English.',
   ar:'ولد بيعرف إنه ساحر وبيروح مدرسة سحر. حصص وتعاويذ وأصحاب وإنجليزي بريطاني واضح.'}
 ];
