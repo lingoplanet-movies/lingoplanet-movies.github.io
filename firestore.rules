@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && request.auth.token.email_verified == true && myEmail() == 'diaamagdy4112000@gmail.com'; }
+    function isStaff() { return isOwner() || (signedIn() && request.auth.token.email_verified == true
+      && exists(/databases/$(database)/documents/config/staff)
+      && myEmail() in get(/databases/$(database)/documents/config/staff).data.admins); }
+
+    // admin WhatsApp numbers + expression clip times: anyone can read, staff can write
+    match /config/public { allow read: if true; allow write: if isStaff(); }
+    // assistant admins list: only the owner can change it
+    match /config/staff { allow read: if signedIn(); allow write: if isOwner(); }
+
+    match /students/{uid} {
+      allow read: if isStaff() || (signedIn() && request.auth.uid == uid);
+      // a student creates their own record as "pending" with no subscription
+      allow create: if isStaff() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.status == 'pending' && !('sub' in request.resource.data));
+      // a student may edit name/phone/progress, never status or subscription
+      allow update: if isStaff() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.get('sub', null) == resource.data.get('sub', null));
+      allow delete: if isOwner();
+    }
+  }
+}
