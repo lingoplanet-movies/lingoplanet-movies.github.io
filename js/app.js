@@ -179,7 +179,7 @@ function filmPage(){
 function scenePage(){
  const D=DATA(film.id),s=D.scenes[cur];LS.set('lpm-last',{f:film.id,s:cur});
  shell(`<section class="scn"><div class="scnhead"><a class="back" href="#film/${film.id}">← ${H(film.t)}</a><h2>Scene ${cur+1} · ${H(s.t)}</h2></div>
-   <div class="vwrap"><div class="vbox"><div id="ytp"></div></div>${(s.seg||[]).length?`<div class="shbar"><button class="shbtn" id="shOn">🎤 Shadowing</button><span class="shctl"><button id="shRep" title="Repeat">🔁</button><button id="shNext" title="Next line">⏭</button><b id="shN"></b></span></div>`:''}</div>
+   <div class="vwrap"><div class="vbox"><div id="ytp"></div></div>${(s.seg||[]).length?`<div class="shbar"><button class="shbtn" id="shOn">🎤 Shadowing</button><button class="shx" id="shOff" aria-label="Exit">✕</button><span class="shctl"><button id="shRep" title="Repeat">🔁</button><button id="shNext" title="Next line">⏭</button><b id="shN"></b></span><div class="shcue" id="shCue"></div></div>`:''}</div>
    <p class="ssum">${H(s.sum)}</p><p class="ar arx ssum">${H(s.ar)}</p>
    <div class="tabs stabs">${TABS.map(([k,n,a])=>`<button data-tab="${k}" aria-selected="${k===sceneTab}">${n}<small class="arx ar"> ${a}</small></button>`).join('')}</div>
    <div id="panel"></div>
@@ -191,11 +191,12 @@ function clipOf(type,i){const sc=DATA(film.id).scenes[cur]||{};const c=SET.clips
 
 let SH={on:false,i:0,t:null,wait:null};
 function shSegs(){return (DATA(film.id).scenes[cur].seg)||[];}
-function shUI(){const b=$('#shOn');if(!b)return;b.classList.toggle('on',SH.on);b.textContent=SH.on?'🎤 Shadowing: ON':'🎤 Shadowing';$('.shctl').style.display=SH.on?'inline-flex':'none';const n=shSegs().length;$('#shN').textContent=SH.on?`Line ${SH.i+1} / ${n}`:'';}
+function shUI(){document.body.classList.toggle('shmode',SH.on);const b=$('#shOn');if(!b)return;b.classList.toggle('on',SH.on);b.textContent=SH.on?'🎤 Shadowing: ON':'🎤 Shadowing';$('.shctl').style.display=SH.on?'inline-flex':'none';const n=shSegs().length;$('#shN').textContent=SH.on?`Line ${SH.i+1} / ${n}`:'';}
 function shCaps(){try{SP.loadModule('captions');SP.setOption('captions','fontSize',3);SP.setOption('captions','displaySettings',{background:'#000000',backgroundOpacity:0.75,fontFamily:4,textOpacity:1,color:'#ffffff'});}catch(e){}}
 function shPlay(i){const S=shSegs(),sc=DATA(film.id).scenes[cur];if(!SP||!SP.seekTo||!S.length)return;SH.i=Math.max(0,Math.min(i,S.length-1));clearTimeout(SH.wait);clearInterval(SH.t);
- const a=S[SH.i],b=SH.i+1<S.length?S[SH.i+1]:(sc.en||a+8);SP.seekTo(Math.max(0,a-0.2),true);SP.playVideo();shCaps();setTimeout(shCaps,800);shUI();
- SH.t=setInterval(()=>{let t=0;try{t=SP.getCurrentTime()}catch(e){}if(t>=b-0.15){clearInterval(SH.t);SP.pauseVideo();const gap=Math.min(9,Math.max(2.5,(b-a)*1.1));SH.wait=setTimeout(()=>{if(SH.on&&SH.i+1<S.length)shPlay(SH.i+1);else if(SH.on){SH.on=false;shUI();toast('🎉 Great shadowing!');}},gap*1000);}},150);}
+ const a=S[SH.i],b=SH.i+1<S.length?S[SH.i+1]:(sc.en||a+8);SP.seekTo(Math.max(0,a-0.2),true);SP.playVideo();shCaps();shCue('listen');setTimeout(shCaps,800);shUI();
+ SH.t=setInterval(()=>{let t=0;try{t=SP.getCurrentTime()}catch(e){}if(t>=b-0.15){clearInterval(SH.t);SP.pauseVideo();const gap=Math.min(7,Math.max(2.5,(b-a)*1.3));shCue('turn',gap);SH.wait=setTimeout(()=>{if(SH.on&&SH.i+1<S.length)shPlay(SH.i+1);else if(SH.on){SH.on=false;shUI();toast('🎉 Great shadowing!');}},gap*1000);}},150);}
+function shCue(k,g){const e=$('#shCue');if(!e)return;clearInterval(shCue.t);if(k==='listen'){e.className='shcue listen';e.innerHTML='🎧 Listen…';return;}let n=Math.ceil(g);e.className='shcue turn';const upd=()=>{e.innerHTML=`🎤 Your turn! <span>${n}</span>`};upd();shCue.t=setInterval(()=>{n--;if(n<=0)clearInterval(shCue.t);else upd()},1000);}
 function shToggle(){SH.on=!SH.on;clearTimeout(SH.wait);clearInterval(SH.t);if(SH.on){shCaps();let t=0;try{t=SP.getCurrentTime()}catch(e){}const S=shSegs();let i=0;while(i+1<S.length&&S[i+1]<=t)i++;shPlay(i);toast('🎤 Listen… then repeat the line');}else{try{SP.pauseVideo()}catch(e){}}shUI();}
 function hearIt(type,i){SH.on=false;clearTimeout(SH.wait);clearInterval(SH.t);shUI();const c=clipOf(type,i);if(!c||!SP||!SP.seekTo)return toast('Loading the video…');
  clearTimeout(spTimer);SP.seekTo(Math.max(0,c[0]-0.3),true);SP.playVideo();$('.vwrap').scrollIntoView({behavior:'smooth',block:'start'});
@@ -353,7 +354,7 @@ document.addEventListener('click',async e=>{
  const sf=c('[data-film]');if(sf&&!ready(FD(sf.dataset.film))){e.preventDefault();return toast(`🎬 ${FD(sf.dataset.film).t} — coming soon · قريب جدًا`);}
  const sy=c('[data-say]');if(sy)return say(sy.dataset.say);
  const tb=c('[data-tab]');if(tb){sceneTab=tb.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===tb));return panel();}
- if(c('#shOn'))return shToggle();if(c('#shRep'))return shPlay(SH.i);if(c('#shNext'))return shPlay(SH.i+1);
+ if(c('#shOn')||c('#shOff'))return shToggle();if(c('#shRep'))return shPlay(SH.i);if(c('#shNext'))return shPlay(SH.i+1);
  const hr=c('[data-hear]');if(hr){const [ty,i]=hr.dataset.hear.split(':');return hearIt(ty,+i);}
  if(c('#qReset'))return panel();
  const ob=c('.q .opts button');if(ob)return answer(ob);

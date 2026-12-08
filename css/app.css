@@ -275,3 +275,15 @@ body{background:#07070b}
 .shbtn{border:1px solid #ffc85c88;background:#ffc85c1a;color:#ffe2a0;border-radius:999px;padding:8px 16px;font:800 15px Nunito,system-ui;cursor:pointer}
 .shbtn.on{background:#ffc85c;color:#3a2600}
 .shctl{display:none;align-items:center;gap:8px}.shctl button{border:0;background:#ffffff14;color:#fff;border-radius:12px;width:40px;height:36px;font-size:18px;cursor:pointer}.shctl b{font:700 14px Nunito;opacity:.85}
+
+.shx{display:none;margin-inline-start:auto;border:0;background:#ffffff1a;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.shcue{display:none}
+body.shmode::before{content:'';position:fixed;inset:0;background:#05040acc;z-index:60;backdrop-filter:blur(4px)}
+body.shmode .vwrap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,100vw);z-index:61;background:transparent;padding:0 12px;margin:0}
+body.shmode .vbox{border-radius:18px;box-shadow:0 0 0 3px #ffc85c66,0 30px 90px #000}
+body.shmode .shbar{justify-content:center;padding-top:14px}
+body.shmode .shx{display:inline-block}
+body.shmode .shcue{display:block;width:100%;text-align:center;margin-top:14px;font:900 30px Fredoka,Cairo,system-ui;letter-spacing:.02em}
+.shcue.listen{color:#9cc8ff}.shcue.turn{color:#ffc85c;animation:pulse 1s infinite}
+.shcue span{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#ffc85c;color:#3a2600;margin-inline-start:10px;font-size:24px}
+@keyframes pulse{50%{transform:scale(1.06)}}
