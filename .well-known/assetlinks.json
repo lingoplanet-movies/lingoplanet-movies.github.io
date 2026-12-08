@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.lingoplanet_movies.twa",
+        "sha256_cert_fingerprints": ["A2:07:55:2A:6F:EA:62:E9:CE:8D:6B:56:AA:ED:C2:31:F4:B0:D7:11:B9:36:BD:AB:8E:52:D1:1D:6D:C6:E5:E5"]
+      }
+    }]
