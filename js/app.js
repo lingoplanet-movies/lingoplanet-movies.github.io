@@ -180,7 +180,7 @@ function scenePage(){
  const D=DATA(film.id),s=D.scenes[cur];LS.set('lpm-last',{f:film.id,s:cur});
  shell(`<section class="scn"><div class="scnhead"><a class="back" href="#film/${film.id}">← ${H(film.t)}</a><h2>Scene ${cur+1} · ${H(s.t)}</h2></div>
    <div class="vwrap"><div class="vbox"><div id="ytp"></div></div>${(s.seg||[]).length?`<div class="shbar"><button class="shbtn" id="shOn">🎤 Shadowing</button><button class="shx" id="shOff" aria-label="Exit">✕</button><span class="shctl"><button id="shRep" title="Repeat">🔁</button><button id="shNext" title="Next line">⏭</button><b id="shN"></b></span><div class="shcue" id="shCue"></div></div>`:''}</div>
-   <p class="ssum">${H(s.sum)}</p><p class="ar arx ssum">${H(s.ar)}</p>
+   ${!s.watch&&canLearn(film)?`<a class="btn wsbtn" href="#ws/${film.id}/${cur+1}">📄 Worksheet PDF</a>`:''}<p class="ssum">${H(s.sum)}</p><p class="ar arx ssum">${H(s.ar)}</p>
    <div class="tabs stabs">${TABS.map(([k,n,a])=>`<button data-tab="${k}" aria-selected="${k===sceneTab}">${n}<small class="arx ar"> ${a}</small></button>`).join('')}</div>
    <div id="panel"></div>
    <div class="snav">${cur>0?`<a class="btn ghost" href="#film/${film.id}/${cur}">← Scene ${cur}</a>`:'<span></span>'}${cur<D.scenes.length-1?`<a class="btn red" href="#film/${film.id}/${cur+2}">Scene ${cur+2} →</a>`:''}</div></section>`);
@@ -233,6 +233,39 @@ function answer(btn){
  if($$('.q').every(c=>c.dataset.done)&&PROFILE){const pct=Math.round(score/qs.length*100),k=film.id+'/'+(cur+1);PROFILE.prog=PROFILE.prog||{};if(PROFILE.prog[k]==null||pct>PROFILE.prog[k]){PROFILE.prog[k]=pct;API.saveProg();}toast(pct>=80?`🎉 ${pct}% — great job!`:`${pct}% — try again to improve`);}
 }
 
+
+/* ---------- printable worksheet (PDF) ---------- */
+function worksheet(fid,n){
+ const f=FD(fid),D=DATA(fid);if(!f||!D)return home();const s=D.scenes[n-1];if(!s||s.watch)return home();film=f;cur=n-1;
+ if(!canLearn(f)){location.hash='#film/'+fid+'/'+n;return;}
+ const R=(k=>()=>(k=(k*9301+49297)%233280)/233280)(n*77+fid.length);const shuf=x=>x.map(v=>[R(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ const EX=[].concat((s.expr||[]).map(x=>['Expression',x]),(s.slang||[]).map(x=>['Slang',x]),(s.idioms||[]).map(x=>['Idiom',x]));
+ const lines=EX.filter(([k,x])=>x[4]&&x[4].split(' ').length>=3).slice(0,6).map(([k,x])=>{const ws=x[4].split(' ');const SW=/^(the|and|you|your|that|this|what|with|have|just|it's|i'm|we'll|you're|there|they|them|been|will|would|could|about|from|into|anything|not)$/i;let i=-1,bl=0;ws.forEach((w,j)=>{const c=w.replace(/[^a-z']/gi,'');if(c.length>=4&&!SW.test(c)&&c.length>bl){bl=c.length;i=j}});if(i<0)return null;const ans=ws[i].replace(/[^a-z'-]/gi,'');return {q:ws.map((w,j)=>j===i?w.replace(ans,'________'):w).join(' '),a:ans}}).filter(Boolean).filter((l,k,A)=>A.findIndex(z=>z.a.toLowerCase()===l.a.toLowerCase())===k);
+ const bank=shuf(lines.map(l=>l.a));
+ const M=EX.slice(0,6),Ms=shuf(M.map((x,i)=>i));const L='ABCDEF';
+ const wordsQ=shuf(s.words.filter(w=>w[4])).slice(0,5);const wOpts=shuf(wordsQ.map(w=>w[0]));
+ const ans=[];
+ const sec=(t,ar,b)=>`<section class="wsec"><h2>${t} <small>${ar}</small></h2>${b}</section>`;
+ const html=`<div class="ws">
+ <header class="wsh"><div class="wsb"><i>▶</i><div><b>Lingo Planet <em>Movies</em></b><span>Learn English through movies · Diaa Magdy</span></div></div>
+  <div class="wst"><small>${H(f.t)} · Scene ${n}</small><h1>${H(s.t)}</h1><span>${H(s.g)}</span></div></header>
+ <div class="wsname"><span>Name: ______________________</span><span>Date: ____________</span><span>Score: ____ / ${wordsQ.length+lines.length+M.length}</span></div>
+ <p class="wssum">${H(s.sum)}</p>
+ ${sec('1. Key words','الكلمات',`<table class="wtab"><tr><th>Word</th><th>Meaning</th><th>Arabic</th><th>My sentence</th></tr>${s.words.map(w=>`<tr><td><b>${H(w[0])}</b><br><small>${H(w[1])}</small></td><td>${H(w[4])}<br><i>“${H(w[5])}”</i></td><td class="ar">${H(w[3])}</td><td class="wline"></td></tr>`).join('')}</table>`)}
+ ${sec('2. Expressions, slang &amp; idioms','التعبيرات والسلانج والإيديمز',`<div class="wex">${EX.map(([k,x])=>`<div class="wec"><span class="wk">${k}</span><b>${H(x[0])}</b><p>${H(x[2])} <span class="ar">— ${H(x[1])}</span></p>${x[4]?`<i>🎬 “${H(x[4])}”</i>`:''}<p class="use">${H(x[3])}</p></div>`).join('')}</div>`)}
+ ${sec('3. Practice','تدريبات',`
+  ${wordsQ.length?`<h3>A. Write the word. <small>اكتب الكلمة المناسبة للمعنى</small></h3><p class="bank">${wOpts.map(H).join(' · ')}</p><ol>${wordsQ.map(w=>{ans.push('A: '+w[0]);return `<li>${H(w[4])} → <span class="blank"></span></li>`}).join('')}</ol>`:''}
+  ${lines.length?`<h3>B. Complete the lines from the scene. <small>كمّل الجملة اللي اتقالت</small></h3><p class="bank">${bank.map(H).join(' · ')}</p><ol>${lines.map(l=>{ans.push('B: '+l.a);return `<li>“${H(l.q)}”</li>`}).join('')}</ol>`:''}
+  ${M.length?`<h3>C. Match. <small>وصّل التعبير بمعناه</small></h3><div class="match"><ol>${M.map(([k,x])=>`<li>${H(x[0])} <span class="box"></span></li>`).join('')}</ol><ul>${Ms.map((i,j)=>{return `<li><b>${L[j]}</b> ${H(M[i][1][2])}</li>`}).join('')}</ul></div>`:''}
+ `)}
+ ${(s.gram||[]).length?sec('4. Grammar','الجرامر',s.gram.map(g=>`<div class="wg"><h3>${H(g.t)} <small>${H(g.lv)}</small></h3><p>${H(g.d)}</p><table>${g.rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join('')}</table><p class="tip">💡 ${H(g.tip)}</p><p>✍️ Write two sentences of your own:</p><div class="wl"></div><div class="wl"></div></div>`).join('')):''}
+ ${s.speak?sec('5. Speaking','الكلام',`<p>Answer in writing first, then say it out loud. <span class="ar">اكتب الإجابة الأول وبعدين قولها بصوت عالي.</span></p>${[...(s.speak.easy||[]),...(s.speak.med||[])].slice(0,4).map(q=>`<p class="sq">• ${H(q)}</p><div class="wl"></div>`).join('')}`):''}
+ <section class="wkey"><h2>Answer key</h2><p>${ans.map(H).join(' · ')}${M.length?' · C: '+M.map((x,i)=>`${i+1}-${L[Ms.indexOf(i)]}`).join(' '):''}</p></section>
+ <footer class="wsf">Lingo Planet Movies · lingoplanet-movies.github.io · Diaa Magdy</footer>
+ </div>`;
+ app.innerHTML=`<div class="wsbar noprint"><a class="btn ghost" href="#film/${fid}/${n}">← Back</a><button class="btn red" id="wsPrint">📄 Download PDF</button><span class="ar">اختار "Save as PDF" من نافذة الطباعة</span></div>${html}`;
+ document.body.classList.add('wsmode');
+}
 /* ---------- sign-up ---------- */
 function profileForm(){
  const P=PROFILE||{};
@@ -334,6 +367,7 @@ function render(){
  if(h==='admin')return admin();
  if(h==='account')return account();
  const lv=/^level\/(\w+)$/.exec(h);if(lv)return levelPage(lv[1]);
+ document.body.classList.remove('wsmode');const wsm=/^ws\/([\w-]+)\/(\d+)$/.exec(h);if(wsm)return worksheet(wsm[1],+wsm[2]);
  const m=/^film\/([\w-]+)(?:\/(\d+))?$/.exec(h);
  if(m){const f=FD(m[1]);if(!f)return home();if(!ready(f)){home();return toast(`🎬 ${f.t} — coming soon · قريب جدًا`);}
   film=f;const L=DATA(f.id).scenes.length;if(!m[2])return filmPage();const n=+m[2];cur=n>=1&&n<=L?n-1:0;return scenePage();}
@@ -354,6 +388,7 @@ document.addEventListener('click',async e=>{
  const sf=c('[data-film]');if(sf&&!ready(FD(sf.dataset.film))){e.preventDefault();return toast(`🎬 ${FD(sf.dataset.film).t} — coming soon · قريب جدًا`);}
  const sy=c('[data-say]');if(sy)return say(sy.dataset.say);
  const tb=c('[data-tab]');if(tb){sceneTab=tb.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===tb));return panel();}
+ if(c('#wsPrint'))return window.print();
  if(c('#shOn')||c('#shOff'))return shToggle();if(c('#shRep'))return shPlay(SH.i);if(c('#shNext'))return shPlay(SH.i+1);
  const hr=c('[data-hear]');if(hr){const [ty,i]=hr.dataset.hear.split(':');return hearIt(ty,+i);}
  if(c('#qReset'))return panel();
