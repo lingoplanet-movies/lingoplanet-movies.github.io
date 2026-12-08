@@ -184,7 +184,7 @@ function scenePage(){
    <div class="tabs stabs">${TABS.map(([k,n,a])=>`<button data-tab="${k}" aria-selected="${k===sceneTab}">${n}<small class="arx ar"> ${a}</small></button>`).join('')}</div>
    <div id="panel"></div>
    <div class="snav">${cur>0?`<a class="btn ghost" href="#film/${film.id}/${cur}">← Scene ${cur}</a>`:'<span></span>'}${cur<D.scenes.length-1?`<a class="btn red" href="#film/${film.id}/${cur+2}">Scene ${cur+2} →</a>`:''}</div></section>`);
- SP=null;loadYT().then(()=>{if(!$('#ytp'))return;SP=new YT.Player('ytp',{videoId:s.yt,playerVars:Object.assign({cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1,modestbranding:1},s.st?{start:s.st}:{},s.en?{end:s.en}:{})});});
+ SP=null;const vids=[s.yt].concat(s.alt||[]);let vi=0;loadYT().then(()=>{if(!$('#ytp'))return;SP=new YT.Player('ytp',{events:{onError:()=>{if(++vi<vids.length&&SP&&SP.loadVideoById)SP.loadVideoById({videoId:vids[vi],startSeconds:0});}},videoId:s.yt,playerVars:Object.assign({cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1,modestbranding:1},s.st?{start:s.st}:{},s.en?{end:s.en}:{})});});
  panel();
 }
 function clipOf(type,i){const sc=DATA(film.id).scenes[cur]||{};const c=SET.clips[`${film.id}/${cur+1}/${type}/${i}`]||(type==='expr'?SET.clips[`${film.id}/${cur+1}/${i}`]:null)||(sc.cl||{})[`${type}/${i}`];return c&&c[0]!=null&&c[1]!=null?c:null;}
@@ -206,6 +206,7 @@ function lockCard(f){f=f||film;
 const hearBtn=(type,i)=>clipOf(type,i)?`<button class="hear" data-hear="${type}:${i}">🎬 Hear it in the movie <small>${fmtT(clipOf(type,i)[0])}</small></button>`:'';
 function panel(){
  const P=$('#panel');if(!P)return;const s=DATA(film.id).scenes[cur];
+ if(s.watch){P.innerHTML=`<div class="lock"><div class="lk">🍿</div><h3>Story scene</h3><p class="ar">المشهد ده للفرجة بس عشان تفهم القصة. اتفرج واستمتع، والدرس بيكمل في المشهد اللي بعده.</p></div>`;const tb=document.querySelector('.stabs');if(tb)tb.style.display='none';return;}
  if(!canLearn(film)){P.innerHTML=lockCard();return;}
  const t=sceneTab;
  if(t==='words')P.innerHTML=`<div class="cards">${s.words.map(([w,ipa,l,ar,def,ex],i)=>`<div class="wc" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(w)}" aria-label="Listen to ${H(w)}">🔊</button><div class="ipa">${LVC[l][0]}</div><div class="w">${H(w)}</div><div class="ipa">${H(ipa)}</div><p class="def">${H(def)}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(ex)}</p>${hearBtn('words',i)}</div>`).join('')}</div>`;
