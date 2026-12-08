@@ -8,7 +8,7 @@ const app=$('#app');
 const FILMS=window.FILMS||[],FD=id=>FILMS.find(f=>f.id===id),DATA=id=>(window.FILM_DATA||{})[id];
 const LVC={easy:["Easy","#3ecf8e"],med:["Medium","#ffc85c"],adv:["Advanced","#ff6b81"]};
 const DAY=864e5;
-let USER=null,PROFILE=null,STAFF=[],SET={phones:[],clips:{}},fauth=null,fdb=null;
+let USER=null,PROFILE=null,STAFF=[],SET={phones:[],clips:{},freeFilms:[]},fauth=null,fdb=null;
 let film=null,cur=0,tab='words',score=0;
 
 /* ---------- local storage helpers ---------- */
@@ -28,10 +28,10 @@ const API={
      if(u){try{const d=await fdb.collection('students').doc(u.uid).get();PROFILE=d.exists?Object.assign({uid:u.uid},d.data()):null;}catch(e){console.warn(e);}
        try{const s=await fdb.collection('config').doc('staff').get();STAFF=s.exists?(s.data().admins||[]):[];}catch(e){}}
      cb();});
-  }else{const d=DEMO();SET=Object.assign({phones:[],clips:{}},d.pub);STAFF=d.staff||[];
+  }else{const d=DEMO();SET=Object.assign({phones:[],clips:{},freeFilms:[]},d.pub);STAFF=d.staff||[];
    if(d.me){USER={uid:d.me,email:d.me};PROFILE=d.students[d.me]?Object.assign({uid:d.me},d.students[d.me]):null;}cb();}
  },
- async loadPublic(){if(!ONLINE)return;try{const d=await fdb.collection('config').doc('public').get();if(d.exists)SET=Object.assign({phones:[],clips:{}},d.data());}catch(e){console.warn(e);}},
+ async loadPublic(){if(!ONLINE)return;try{const d=await fdb.collection('config').doc('public').get();if(d.exists)SET=Object.assign({phones:[],clips:{},freeFilms:[]},d.data());}catch(e){console.warn(e);}},
  async google(){
   if(!ONLINE)return demoLogin();
   const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -48,7 +48,7 @@ const API={
  async logout(){if(ONLINE)await fauth.signOut();else{const d=DEMO();d.me=null;demoSave(d);USER=null;PROFILE=null;}},
  async students(){if(ONLINE){const s=await fdb.collection('students').get();return s.docs.map(x=>Object.assign({uid:x.id},x.data()));}const d=DEMO();return Object.keys(d.students).map(k=>Object.assign({uid:k},d.students[k]));},
  async updateStudent(uid,up){if(ONLINE)await fdb.collection('students').doc(uid).set(up,{merge:true});else{const d=DEMO();Object.assign(d.students[uid],up);demoSave(d);}if(PROFILE&&PROFILE.uid===uid)Object.assign(PROFILE,up);},
- async savePublic(){if(ONLINE)await fdb.collection('config').doc('public').set({phones:SET.phones,clips:SET.clips});else{const d=DEMO();d.pub={phones:SET.phones,clips:SET.clips};demoSave(d);}},
+ async savePublic(){if(ONLINE)await fdb.collection('config').doc('public').set({phones:SET.phones,clips:SET.clips,freeFilms:SET.freeFilms});else{const d=DEMO();d.pub={phones:SET.phones,clips:SET.clips,freeFilms:SET.freeFilms};demoSave(d);}},
  async saveStaff(){if(ONLINE)await fdb.collection('config').doc('staff').set({admins:STAFF});else{const d=DEMO();d.staff=STAFF;demoSave(d);}}
 };
 function demoLogin(){
@@ -62,7 +62,8 @@ const email=()=>((USER&&USER.email)||'').toLowerCase();
 const isOwner=()=>!!USER&&email()===OWNER;
 const isAdmin=()=>isOwner()||(!!USER&&STAFF.map(x=>x.toLowerCase()).includes(email()));
 const subOf=p=>{const s=(p||{}).sub||{};const active=!!(p&&p.status==='approved'&&s.on&&(!s.until||s.until>Date.now()));return{active,until:s.until||null,expired:!!(s.on&&s.until&&s.until<=Date.now())};};
-const canLearn=()=>isAdmin()||subOf(PROFILE).active;
+const isFree=f=>!!f&&(SET.freeFilms||[]).includes(f.id);
+const canLearn=f=>isAdmin()||subOf(PROFILE).active||(isFree(f||film)&&!!USER&&(!PROFILE||PROFILE.status!=='blocked'));
 const fmtD=t=>t?new Date(t).toLocaleDateString('en-GB'):'—';
 const fmtT=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -110,7 +111,7 @@ romance:`<circle cx="200" cy="260" r="120" fill="#ff8a6b"/><circle cx="200" cy="
 const DECOR=[{t:'Starfall',img:'img/decor/d_scifi.jpg'},{t:'Lost Valley',img:'img/decor/d_adv1.jpg'},{t:'Summer in Paris',img:'img/decor/d_rom1.jpg'},{t:'Fog Street',img:'img/decor/d_mys1.jpg'},{t:'Wild Heart',img:'img/decor/d_adv2.jpg'},{t:'The Last Letter',img:'img/decor/d_drama.jpg'},{t:'Two Hearts',img:'img/decor/d_rom2.jpg'},{t:'The Silent Key',img:'img/decor/d_mys2.jpg'}];
 const media=(f,k,eager)=>f.img?`<img src="${f.img}" alt="" ${eager?'':'loading="lazy"'} decoding="async">`:art(f.art,f.c,k);
 const ready=f=>!!DATA(f.id);
-function poster(f,k){const r=ready(f);return `<a class="poster ${r?'':'soon'}" href="#film/${f.id}" data-film="${f.id}">${media(f,f.id+(k||''))}<span class="pk ${r?'':'gray'}">${r?'Now showing':'Coming soon'}</span><i class="tline">${H(f.tag||'Learn English through movies')}</i><div class="pt"><h3>${H(f.t)}</h3><span>${H(f.lv)} · ${f.y}</span><em class="bill">LINGO PLANET MOVIES PRESENTS · AN ENGLISH ADVENTURE · WORDS · SLANG · GRAMMAR · SPEAKING</em></div></a>`;}
+function poster(f,k){const r=ready(f);return `<a class="poster ${r?'':'soon'}" href="#film/${f.id}" data-film="${f.id}">${media(f,f.id+(k||''))}<span class="pk ${r?'':'gray'}">${r?'Now showing':'Coming soon'}</span>${r&&isFree(f)?'<span class="free">FREE</span>':''}<i class="tline">${H(f.tag||'Learn English through movies')}</i><div class="pt"><h3>${H(f.t)}</h3><span>${H(f.lv)} · ${f.y}</span><em class="bill">LINGO PLANET MOVIES PRESENTS · AN ENGLISH ADVENTURE · WORDS · SLANG · GRAMMAR · SPEAKING</em></div></a>`;}
 function heroBg(f,k){return `<div class="hbg" style="background:radial-gradient(60% 80% at 78% 30%,${f.c[1]}88,transparent 70%),linear-gradient(180deg,${f.c[0]},#0c0c11)"></div><div class="hposter">${media(f,k,1)}<b>${H(f.t)}</b></div>`;}
 
 /* ---------- cinema background: a slow wall of film posters ---------- */
@@ -173,6 +174,7 @@ function gatePage(f){
 function lockCard(f){f=f||film;
  const D=DATA(f.id),n=D.scenes.length,tw=D.scenes.reduce((a,x)=>a+x.words.length,0),te=D.scenes.reduce((a,x)=>a+x.expr.length,0);
  const inside=`<ul class="inside"><li>${n} scenes from the film, about 30 minutes</li><li>${tw} key words with definitions and pronunciation</li><li>${te} expressions and slang, with the exact moment they are said</li><li>Grammar, speaking questions, role-plays and a quiz for every scene</li></ul>`;
+ if(!USER&&isFree(f)) return `<div class="lock"><div class="lk">🎁</div><h3>This film is FREE</h3><p class="ar">الفيلم ده مجاني! سجّل بالجيميل بس، ويتفتحلك الشرح كله على طول.</p>${inside}<button class="btn red" id="signIn3">Sign in with Google</button></div>`;
  if(!USER) return `<div class="lock"><div class="lk">🔒</div><h3>Sign in to start the lessons</h3><p class="ar">المشاهد متاحة للكل. سجّل بالجيميل واشترك عشان يتفتحلك الشرح: الكلمات والتعبيرات والجرامر والكويز.</p>${inside}<button class="btn red" id="signIn3">Sign in with Google</button></div>`;
  if(!PROFILE) return `<div class="lock"><div class="lk">✍️</div><h3>Finish your sign-up</h3><button class="btn red" id="toProfile">Complete my info</button></div>`;
  const st=subOf(PROFILE);
@@ -184,7 +186,7 @@ function lockCard(f){f=f||film;
 function wordCard(w,ipa,l,ar,ex,D){return `<div class="wc" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(w)}" aria-label="Listen to ${H(w)}">🔊</button><div class="w">${H(w)}</div><div class="ipa">${H(ipa)}</div><p class="def">${H(D.def[w]||'')}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(ex)}</p></div>`;}
 function panel(){
  const P=$('#panel');if(!P)return;const D=DATA(film.id),s=D.scenes[cur];
- if(!canLearn()){P.innerHTML=lockCard();return;}
+ if(!canLearn(film)){P.innerHTML=lockCard();return;}
  if(tab==='words')P.innerHTML=Object.keys(LVC).map(k=>`<div class="lvh"><i style="background:${LVC[k][1]}"></i>${LVC[k][0]}</div><div class="row">${s.words.filter(w=>w[2]===k).map(w=>wordCard(...w,D)).join('')}</div>`).join('');
  if(tab==='expr')P.innerHTML=`<div class="row">${s.expr.map(([e,l,ar,use,line],i)=>{const c0=SET.clips[`${film.id}/${cur+1}/${i}`],c=c0&&c0[0]!=null&&c0[1]!=null?c0:null;return `<div class="wc ec" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(e)}" aria-label="Listen">🔊</button><div class="ipa">${LVC[l][0]}</div><div class="w">${H(e)}</div>${line?`<div class="line"><span>🎬 In the scene${c?' · at '+fmtT(c[0]):''}</span>“${H(line)}”</div>`:''}<p class="def">${H(D.exd[e]||'')}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(use)}</p>${c?`<button class="moment" data-clip="${i}">▶ Watch the moment <small>${fmtT(c[0])}–${fmtT(c[1])}</small></button>`:line?`<a class="replay" data-play="scene" href="${ytUrl(s.yt)}">↺ Listen again in the scene</a>`:''}</div>`;}).join('')}</div>`;
  if(tab==='gram')P.innerHTML=`<div class="gg">${s.gram.map(g=>`<div class="gc"><small>${g.lv}</small><h3>${H(g.t)}</h3><p>${H(g.d)}</p><table>${g.rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join('')}</table><div class="tip">${H(g.tip)}</div></div>`).join('')}</div>`;
@@ -230,10 +232,11 @@ function account(){
 let ADM={tab:'students',filter:'pending',q:'',list:[],ceFilm:'zootopia',ceScene:1};
 async function admin(){
  if(!isAdmin())return library();
- shell(`<section class="sec adm"><div class="ahead"><h2>Dashboard</h2><div class="tabs">${[['students','Students · الطلاب'],['clips','Clips · اللقطات'],['settings','Settings · الإعدادات']].map(([k,n])=>`<button data-atab="${k}" aria-selected="${ADM.tab===k}">${n}</button>`).join('')}</div></div><div id="apanel"><p class="mut">Loading…</p></div></section>`);
+ shell(`<section class="sec adm"><div class="ahead"><h2>Dashboard</h2><div class="tabs">${[['students','Students · الطلاب'],['films','Films · الأفلام'],['clips','Clips · اللقطات'],['settings','Settings · الإعدادات']].map(([k,n])=>`<button data-atab="${k}" aria-selected="${ADM.tab===k}">${n}</button>`).join('')}</div></div><div id="apanel"><p class="mut">Loading…</p></div></section>`);
  if(ADM.tab==='students'){try{ADM.list=await API.students();}catch(e){$('#apanel').innerHTML=`<p class="noc">Couldn't load students: ${H(e.message)}</p>`;return;}studentsPanel();}
  if(ADM.tab==='clips')clipsPanel();
  if(ADM.tab==='settings')settingsPanel();
+ if(ADM.tab==='films')filmsPanel();
 }
 function grp(s){const st=subOf(s);return s.status==='blocked'?'blocked':st.active?'active':st.expired?'expired':'pending';}
 function studentsPanel(){
@@ -250,6 +253,11 @@ function studentsPanel(){
     ${g==='active'?`<button class="warn" data-stop>Stop</button>`:''}${g==='blocked'?`<button data-unblock>Unpause</button>`:`<button class="warn" data-block>Pause</button>`}</div></div></div>`;}).join('')||'<p class="mut">No students here yet.</p>'}</div>`;
 }
 async function giveSub(uid,until){const s=ADM.list.find(x=>x.uid===uid);const up={status:'approved',sub:{on:true,until,by:email(),at:Date.now()}};await API.updateStudent(uid,up);Object.assign(s,up);toast(`✅ ${s.name||s.email} open until ${fmtD(until)}`);studentsPanel();}
+function filmsPanel(){
+ $('#apanel').innerHTML=`<p class="mut ar">اختار الأفلام المجانية: شرحها بيتفتح لأي طالب سجّل بالجيميل من غير اشتراك (مناسب لسيشن الجمعة). الباقي بالاشتراك.</p>
+  <div class="flist">${FILMS.map(f=>{const r=ready(f),fr=isFree(f);return `<div class="frow"><div class="fth">${media(f,'a'+f.id)}</div><div class="finfo"><b>${H(f.t)}</b><span>${H(f.lv)} · ${r?DATA(f.id).scenes.length+' scenes':'Coming soon'}</span></div>
+   <button class="ftog ${fr?'on':''}" data-free="${f.id}" ${r?'':'disabled'}>${fr?'🎁 Free · مجاني':'🎟️ Paid · بالاشتراك'}</button></div>`;}).join('')}</div>`;
+}
 function settingsPanel(){
  $('#apanel').innerHTML=`<div class="gg"><div class="gc"><h3>WhatsApp numbers · أرقام الأدمنز</h3><p class="mut ar">الأرقام دي بتظهر للطالب عشان يبعت سكرين الدفع.</p>
    <div id="phl">${SET.phones.map((p,i)=>`<div class="setrow"><b>${H(p.name)}</b><span dir="ltr">${H(p.phone)}</span><button data-delph="${i}">✖</button></div>`).join('')||'<p class="mut">No numbers yet.</p>'}</div>
@@ -326,6 +334,7 @@ document.addEventListener('click',async e=>{
   if(c('[data-stop]')){const up={sub:Object.assign({},s.sub,{on:false})};await API.updateStudent(uid,up);Object.assign(s,up);toast('Stopped');return studentsPanel();}
   if(c('[data-block]')){if(!confirm('Pause this account?'))return;await API.updateStudent(uid,{status:'blocked'});s.status='blocked';return studentsPanel();}
   if(c('[data-unblock]')){const up={status:(s.sub&&s.sub.on)?'approved':'pending'};await API.updateStudent(uid,up);Object.assign(s,up);return studentsPanel();}}
+ const fv=c('[data-free]');if(fv){const id=fv.dataset.free;const L=SET.freeFilms=SET.freeFilms||[];const i=L.indexOf(id);if(i<0)L.push(id);else L.splice(i,1);await API.savePublic();toast(i<0?'🎁 Free now':'🎟️ Paid now');return filmsPanel();}
  const dp=c('[data-delph]');if(dp){SET.phones.splice(+dp.dataset.delph,1);await API.savePublic();return settingsPanel();}
  const ds=c('[data-delst]');if(ds){STAFF.splice(+ds.dataset.delst,1);await API.saveStaff();return settingsPanel();}
  if(c('#ceSave')){await API.savePublic();return toast('✅ Clips saved');}
