@@ -325,3 +325,15 @@ body.wsmode{background:#e9e6f2}
 .rvt{position:static;flex-wrap:wrap}
 .rv.flip .back2,.rv.flip .hear{display:none}.reveal,.gotit{margin-top:8px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700}
 .rv a.hear{display:inline-block;text-decoration:none;margin-top:8px}
+
+.tday{padding-top:14px;padding-bottom:0}
+.cont{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#e23b4e44,#14111f);border:1px solid #e23b4e88;border-radius:20px;padding:10px;margin-bottom:12px}
+.cont img,.cont svg{width:64px;height:90px;object-fit:cover;border-radius:12px;flex:none}.cont div{flex:1;display:grid;gap:2px}.cont small{color:#ffc85c;font-weight:800}.cont b{font:700 20px Fredoka}.cont span{opacity:.8;font-size:14px}.cont i{font-style:normal;width:46px;height:46px;border-radius:50%;background:#e23b4e;display:grid;place-items:center;flex:none}
+.todayc{display:flex;gap:18px;align-items:center;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:20px;padding:16px}
+.ring{--p:0;flex:none;width:110px;height:110px;border-radius:50%;background:conic-gradient(#ffc85c calc(var(--p)*1%),#ffffff14 0);display:grid;place-items:center;align-content:center;position:relative}
+.ring::before{content:'';position:absolute;inset:10px;border-radius:50%;background:#14111f}.ring b,.ring span{position:relative}.ring b{font:700 34px/1 Fredoka}.ring span{font-size:12px;opacity:.8}
+.tdx h3{margin:0 0 4px;font:700 20px Fredoka}.tdx p{margin:0 0 6px}.tdx ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:14px;opacity:.9}
+.lnk{margin-top:8px;background:none;border:0;color:#ffc85c;font-weight:800;cursor:pointer;padding:0}
+.goalq{text-align:center}.goalq h2{font:700 26px Fredoka;margin:6px 0}.gopts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.gopts button{border:2px solid #ffffff22;background:#ffffff0d;color:#fff;border-radius:18px;padding:14px;cursor:pointer;display:grid;gap:2px}.gopts button:hover{border-color:#ffc85c}.gopts b{font:700 34px Fredoka;color:#ffc85c}.gopts span{font-size:13px;opacity:.8}
+@media(max-width:480px){.todayc{flex-direction:column;text-align:center}.tdx ul{justify-items:center}}

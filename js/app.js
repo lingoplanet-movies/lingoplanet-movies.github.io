@@ -149,10 +149,10 @@ function welcome(){
  w.querySelector('#enter').onclick=()=>{try{sessionStorage.setItem('lpm-hi','1')}catch(e){}
   try{const A=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0,A.currentTime+i*.12);g.gain.linearRampToValueAtTime(.18,A.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+i*.12+.6);o.connect(g).connect(A.destination);o.start(A.currentTime+i*.12);o.stop(A.currentTime+i*.12+.7);});}catch(e){}
   setTimeout(()=>say('Welcome to Lingo Planet Movies! Lights, camera… English!'),500);
-  w.classList.add('open');setTimeout(()=>w.remove(),1600);};
+  w.classList.add('open');setTimeout(()=>{w.remove();if(USER)goalAsk();},1600);};
 }
 function home(){
- shell(`<section class="lobby"><div class="beams"></div>${marquee('Now showing')}
+ shell(`${todayCard()}<section class="lobby"><div class="beams"></div>${marquee('Now showing')}
    <h1>Learn English<br>through <em>movies</em></h1>
    <p class="ar lob-ar">اختار المستوى، وبعدين الفيلم، وبعدين المشهد… واتفرج واتعلم.</p>
    <div class="levels">${PACKS.map((k,i)=>{const n=k.films.length,open=lvOpen(k);return `<a class="lvcard ${n?'':'soon'}" href="${n?'#level/'+k.id:'#'}" data-lv="${k.id}" style="--lc:${k.c}">
@@ -161,6 +161,7 @@ function home(){
      <div class="lvposters">${k.films.slice(0,3).map(FD).filter(Boolean).map(f=>`<div class="mini">${media(f,'m'+f.id)}</div>`).join('')}</div></a>`;}).join('')}</div>${seats}</section>
   ${(SET.freeFilms||[]).length?`<section class="sec"><h2>🎁 Free films · أفلام مجانية</h2><div class="tiles">${FILMS.filter(isFree).map(filmTile).join('')}</div></section>`:''}`);
  welcome();
+ if(USER&&sessionStorage.getItem('lpm-hi'))setTimeout(()=>goalAsk(),400);
 }
 function filmTile(f){const D=DATA(f.id),n=D?D.scenes.length:0,done=D?D.scenes.filter((_,i)=>progOf(f.id,i+1)!=null).length:0;
  return `<a class="ftile ${D?'':'soon'}" href="#film/${f.id}" data-film="${f.id}">${media(f,'t'+f.id)}<div class="ftt"><b>${H(f.t)}</b><span>${n?n+(n===1?' scene':' scenes'):'Coming soon'}</span></div>${isFree(f)?'<span class="free">FREE</span>':''}${n?`<div class="fbar"><i style="width:${Math.round(done/n*100)}%"></i></div>`:''}</a>`;}
@@ -177,7 +178,7 @@ function filmPage(){
   <section class="sec"><h2>Scenes · المشاهد</h2><div class="stiles">${D.scenes.map((s,i)=>{const b=progOf(film.id,i+1);return `<a class="stile" href="#film/${film.id}/${i+1}"><div class="sth"><img src="https://i.ytimg.com/vi/${s.yt}/hqdefault.jpg" alt="" loading="lazy"><span class="sn">Scene ${i+1}</span>${b!=null?`<span class="sok">✓ ${b}%</span>`:''}<span class="spl">▶</span></div><div class="stt"><b>${H(s.t)}</b><span>${H(s.g)}</span></div></a>`;}).join('')}</div></section>${progPanel()}`);
 }
 function scenePage(){
- const D=DATA(film.id),s=D.scenes[cur];LS.set('lpm-last',{f:film.id,s:cur});
+ const D=DATA(film.id),s=D.scenes[cur];LS.set('lpm-last',{f:film.id,s:cur});{const t=TRK();t.last={f:film.id,s:cur};trkSave(t);}
  shell(`<section class="scn"><div class="scnhead"><a class="back" href="#film/${film.id}">← ${H(film.t)}</a><h2>Scene ${cur+1} · ${H(s.t)}</h2></div>
    <div class="vwrap"><div class="vbox"><div id="ytp"></div></div>${(s.seg||[]).length?`<div class="shbar"><button class="shbtn" id="shOn">🎤 Shadowing</button><button class="shx" id="shOff" aria-label="Exit">✕</button><span class="shctl"><button id="shRep" title="Repeat">🔁</button><button id="shNext" title="Next line">⏭</button><b id="shN"></b></span><div class="shcue" id="shCue"></div></div>`:''}</div>
    ${!s.watch&&canLearn(film)?`<a class="btn wsbtn" href="#ws/${film.id}/${cur+1}">📄 Worksheet PDF</a>`:''}<p class="ssum">${H(s.sum)}</p><p class="ar arx ssum">${H(s.ar)}</p>
@@ -230,14 +231,15 @@ function answer(btn){
  const qs=DATA(film.id).scenes[cur].quiz,x=qs[+card.dataset.i],j=+btn.dataset.j,bs=card.querySelectorAll('.opts button');
  bs[x[2]].classList.add('ok');if(j===x[2]){score++;card.querySelector('.fb').textContent='Correct!';missFrom(x[0],-1);}else{btn.classList.add('no');missFrom(x[0],1);card.querySelector('.fb').textContent='Answer: '+x[1][x[2]];}
  $('#score').textContent=score+' / '+qs.length;
- if($$('.q').every(c=>c.dataset.done)&&PROFILE){const pct=Math.round(score/qs.length*100),k=film.id+'/'+(cur+1);PROFILE.prog=PROFILE.prog||{};if(PROFILE.prog[k]==null||pct>PROFILE.prog[k]){PROFILE.prog[k]=pct;API.saveProg();}toast(pct>=80?`🎉 ${pct}% — great job!`:`${pct}% — try again to improve`);}
+ if($$('.q').every(c=>c.dataset.done)&&PROFILE){const pct=Math.round(score/qs.length*100),k=film.id+'/'+(cur+1);PROFILE.prog=PROFILE.prog||{};dayQuiz();if(PROFILE.prog[k]==null||pct>PROFILE.prog[k]){PROFILE.prog[k]=pct;API.saveProg();}toast(pct>=80?`🎉 ${pct}% — great job!`:`${pct}% — try again to improve`);}
 }
 
 
 
 /* ---------- progress tracking ---------- */
-function TRK(){const l=LS.get('lpm-trk',{seen:{},study:{},miss:{}});const p=(PROFILE&&PROFILE.trk)||{};const m=k=>Object.assign({},l[k]||{},p[k]||{});return {seen:m('seen'),study:m('study'),miss:Object.assign({},l.miss||{},p.miss||{})};}
-function trkSet(k,key,v){const t=TRK();if(v==null)delete t[k][key];else t[k][key]=v;LS.set('lpm-trk',t);if(PROFILE){PROFILE.trk=t;clearTimeout(trkSet.t);trkSet.t=setTimeout(()=>API.saveProg(),1500);}}
+function TRK(){const l=LS.get('lpm-trk',{seen:{},study:{},miss:{}});const p=(PROFILE&&PROFILE.trk)||{};const m=k=>Object.assign({},l[k]||{},p[k]||{});const days=m('days');Object.keys(p.days||{}).forEach(d=>{const a=(l.days||{})[d],b=p.days[d];if(a&&b)days[d]=a.sec>=b.sec?a:b;});return {seen:m('seen'),study:m('study'),miss:Object.assign({},l.miss||{},p.miss||{}),days,goal:l.goal||p.goal||null,last:l.last||p.last||null};}
+function trkSave(t){LS.set('lpm-trk',t);if(PROFILE){PROFILE.trk=t;clearTimeout(trkSet.t);trkSet.t=setTimeout(()=>API.saveProg(),1500);}}
+function trkSet(k,key,v){const t=TRK();if((k==='seen'||k==='study')&&v&&!t[k][key])dayLog(t,k,key);if(v==null)delete t[k][key];else t[k][key]=v;LS.set('lpm-trk',t);if(PROFILE){PROFILE.trk=t;clearTimeout(trkSet.t);trkSet.t=setTimeout(()=>API.saveProg(),1500);}}
 const lessonScenes=fid=>DATA(fid).scenes.map((s,i)=>[s,i+1]).filter(([s])=>!s.watch);
 function filmStats(fid){const D=DATA(fid),t=TRK(),L=lessonScenes(fid),P=(PROFILE&&PROFILE.prog)||{};
  const seen=D.scenes.filter((s,i)=>t.seen[fid+'/'+(i+1)]).length,study=L.filter(([s,n])=>t.study[fid+'/'+n]).length,qd=L.filter(([s,n])=>P[fid+'/'+n]!=null);
@@ -247,6 +249,23 @@ function progPanel(){const fid=film.id,S=filmStats(fid),ok=canLearn(film);const 
   <div class="pg final"><div class="pgh"><span>🏆 Final film test <small class="ar">الامتحان النهائي</small></span><b>${S.final!=null?S.final+'%':'—'}</b></div>${S.final!=null?`<div class="grade">${gradeOf(S.final)}</div>`:''}</div></div>
   <div class="ptools">${ok?`<a class="btn red" href="#fq/${fid}">🏆 Final film test</a><a class="btn ghost" href="#rv/${fid}">📚 Review my words</a><a class="btn ghost" href="#rv/${fid}/miss">🔁 My mistakes</a>`:`<p class="ar mut">🔒 المراجعة والامتحان النهائي للمشتركين.</p>`}</div></section>`;}
 function gradeOf(p){return p>=90?'Excellent! ممتاز 🌟':p>=75?'Very good! جيد جدًا 👏':p>=60?'Good · جيد 👍':'Keep practising · كمّل تدريب 💪';}
+
+/* ---------- daily goal, streak, today ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function dayOf(t,d){t.days=t.days||{};return t.days[d]=t.days[d]||{sec:0,seen:[],study:[],quiz:0,words:0};}
+function dayLog(t,k,key){const D=dayOf(t,today());if(k==='seen'&&!D.seen.includes(key))D.seen.push(key);if(k==='study'&&!D.study.includes(key))D.study.push(key);}
+function dayQuiz(){const t=TRK();dayOf(t,today()).quiz++;trkSave(t);}
+function streak(t){const g=(t.goal||10)*60;let n=0;const d=new Date();if(!((t.days||{})[today()]&&t.days[today()].sec>=g))d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const x=(t.days||{})[k];if(x&&x.sec>=g){n++;d.setDate(d.getDate()-1)}else break}return n;}
+let lastAct=Date.now();['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true}));
+setInterval(()=>{if(document.hidden)return;const h=(location.hash||'').slice(1);if(!/^(film\/[\w-]+\/\d+|rv\/|fq\/|ws\/)/.test(h))return;let playing=false;try{playing=SP&&SP.getPlayerState&&SP.getPlayerState()===1}catch(e){}if(!playing&&Date.now()-lastAct>120000)return;
+ const t=TRK(),D=dayOf(t,today()),g=(t.goal||0)*60,before=D.sec;D.sec+=15;trkSave(t);if(g&&before<g&&D.sec>=g){toast('🎉 Daily goal done! هدف النهارده خلص 🔥 '+streak(t));}},15000);
+function goalAsk(force){const t=TRK();if(t.goal&&!force)return;if(!force&&!(isAdmin()||PACKS.some(k=>subOf(PROFILE,k.id).active)))return;
+ modal(`<div class="goalq"><div class="lk">🎯</div><h2>Your daily challenge</h2><p class="ar">عايز تذاكر كام دقيقة في اليوم؟ هنحسبلك وقتك ونقولك كل يوم عملت إيه.</p><div class="gopts">${[10,15,20,30].map(m=>`<button data-goal="${m}"><b>${m}</b><span>min / day</span><small class="ar">${m===10?'خفيف':m===15?'عادي':m===20?'جاد':'بطل'}</small></button>`).join('')}</div></div>`);}
+function todayCard(){const t=TRK(),last=t.last||LS.get('lpm-last',null);let cont='';
+ if(last&&FD(last.f)&&DATA(last.f)){const f=FD(last.f),s=DATA(last.f).scenes[last.s];if(s)cont=`<a class="cont" href="#film/${last.f}/${last.s+1}">${media(f,'ct'+f.id)}<div><small>▶ Continue where you left · كمّل من حيث وقفت</small><b>${H(f.t)} · Scene ${last.s+1}</b><span>${H(s.t)}</span></div><i>▶</i></a>`;}
+ if(!USER||!t.goal)return cont?`<section class="sec tday">${cont}</section>`:'';
+ const D=(t.days||{})[today()]||{sec:0,seen:[],study:[],quiz:0},g=t.goal*60,pc=Math.min(100,Math.round(D.sec/g*100)),mins=Math.floor(D.sec/60),st=streak(t);
+ return `<section class="sec tday">${cont}<div class="todayc"><div class="ring" style="--p:${pc}"><b>${mins}</b><span>/ ${t.goal} min</span></div><div class="tdx"><h3>Today · النهارده ${pc>=100?'✅':''}</h3><p>🔥 <b>${st}</b> ${st===1?'day':'days'} streak · أيام ورا بعض</p><ul><li>🎬 ${D.seen.length} scenes watched · مشاهد اتفرجت عليها</li><li>📖 ${D.study.length} lessons studied · دروس ذاكرتها</li><li>✅ ${D.quiz} quizzes · كويزات</li></ul><button class="lnk" data-goaledit="1">🎯 Change my goal (${t.goal} min)</button></div></div></section>`;}
 /* ---------- final film test ---------- */
 let FQ=null;
 function finalQuiz(fid){const f=FD(fid);if(!f||!DATA(fid))return home();film=f;if(!canLearn(f)){location.hash='#film/'+fid;return;}
@@ -258,7 +277,7 @@ function finalQuiz(fid){const f=FD(fid);if(!f||!DATA(fid))return home();film=f;i
 function fqAnswer(btn){const card=btn.closest('.fq');if(card.dataset.done)return;card.dataset.done=1;const [n,x]=FQ.qs[+card.dataset.i],j=+btn.dataset.fj,bs=card.querySelectorAll('.opts button');bs[x[2]].classList.add('ok');
  if(j===x[2]){FQ.score++;card.querySelector('.fb').textContent='Correct!';}else{btn.classList.add('no');card.querySelector('.fb').textContent='Answer: '+x[1][x[2]];missFrom(x[0],1);}
  FQ.done++;$('#fqS').textContent=FQ.score+' / '+FQ.qs.length;
- if(FQ.done===FQ.qs.length){const pct=Math.round(FQ.score/FQ.qs.length*100);PROFILE&&(PROFILE.prog=PROFILE.prog||{});if(PROFILE&&(PROFILE.prog[FQ.fid+'/final']==null||pct>PROFILE.prog[FQ.fid+'/final'])){PROFILE.prog[FQ.fid+'/final']=pct;API.saveProg();}
+ if(FQ.done===FQ.qs.length){dayQuiz();const pct=Math.round(FQ.score/FQ.qs.length*100);PROFILE&&(PROFILE.prog=PROFILE.prog||{});if(PROFILE&&(PROFILE.prog[FQ.fid+'/final']==null||pct>PROFILE.prog[FQ.fid+'/final'])){PROFILE.prog[FQ.fid+'/final']=pct;API.saveProg();}
   $('#fqEnd').innerHTML=`<div class="fqres"><div class="big">${pct}%</div><h3>${gradeOf(pct)}</h3><p>${FQ.score} / ${FQ.qs.length}</p><a class="btn red" href="#fq/${FQ.fid}">Try again</a> <a class="btn ghost" href="#rv/${FQ.fid}/miss">🔁 Review my mistakes</a> <a class="btn ghost" href="#film/${FQ.fid}">← Film</a></div>`;$('#fqEnd').scrollIntoView({behavior:'smooth'});toast('🏆 '+pct+'%');}}
 function missFrom(q,d){const m=/"([^"]+)"/.exec(q);if(!m)return;const k=film.id+'|'+m[1];const t=TRK();const v=(t.miss[k]||0)+d;trkSet('miss',k,v>0?v:null);}
 /* ---------- review all words ---------- */
@@ -428,6 +447,8 @@ document.addEventListener('click',async e=>{
  const sy=c('[data-say]');if(sy)return say(sy.dataset.say);
  const tb=c('[data-tab]');if(tb){sceneTab=tb.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===tb));return panel();}
  if(c('#wsPrint'))return window.print();
+ const gl=c('[data-goal]');if(gl){const t=TRK();t.goal=+gl.dataset.goal;trkSave(t);closeModal();toast('🎯 '+t.goal+' min a day. Let\'s go!');return render();}
+ if(c('[data-goaledit]'))return goalAsk(true);
  const fj=c('[data-fj]');if(fj)return fqAnswer(fj);
  const rv=c('[data-rv]');if(rv){RV.f=rv.dataset.rv;return reviewPage(film.id);}
  if(c('[data-flip]')){RV.flip=!RV.flip;return reviewPage(film.id);}
