@@ -44,7 +44,7 @@ const API={
   PROFILE=Object.assign({uid:USER.uid},doc);
  },
  async refresh(){if(!USER)return;if(ONLINE){const d=await fdb.collection('students').doc(USER.uid).get();PROFILE=d.exists?Object.assign({uid:USER.uid},d.data()):null;}else{const d=DEMO();PROFILE=d.students[USER.uid]?Object.assign({uid:USER.uid},d.students[USER.uid]):null;}},
- saveProg(){if(!PROFILE)return;if(ONLINE)fdb.collection('students').doc(USER.uid).set({prog:PROFILE.prog||{}},{merge:true}).catch(e=>console.warn(e));else{const d=DEMO();if(d.students[USER.uid]){d.students[USER.uid].prog=PROFILE.prog;demoSave(d);}}},
+ saveProg(){if(!PROFILE)return;if(ONLINE)fdb.collection('students').doc(USER.uid).set({prog:PROFILE.prog||{},trk:PROFILE.trk||{}},{merge:true}).catch(e=>console.warn(e));else{const d=DEMO();if(d.students[USER.uid]){d.students[USER.uid].prog=PROFILE.prog;d.students[USER.uid].trk=PROFILE.trk;demoSave(d);}}},
  async logout(){if(ONLINE)await fauth.signOut();else{const d=DEMO();d.me=null;demoSave(d);USER=null;PROFILE=null;}},
  async students(){if(ONLINE){const s=await fdb.collection('students').get();return s.docs.map(x=>Object.assign({uid:x.id},x.data()));}const d=DEMO();return Object.keys(d.students).map(k=>Object.assign({uid:k},d.students[k]));},
  async updateStudent(uid,up){if(ONLINE)await fdb.collection('students').doc(uid).set(up,{merge:true});else{const d=DEMO();Object.assign(d.students[uid],up);demoSave(d);}if(PROFILE&&PROFILE.uid===uid)Object.assign(PROFILE,up);},
@@ -174,7 +174,7 @@ function levelPage(id){
 function filmPage(){
  const D=DATA(film.id),k=packOf(film);
  shell(`<section class="fhero">${media(film,'fh',1)}<div class="fshade"></div><div class="fhtx"><a class="back" href="${k?'#level/'+k.id:'#'}">← ${k?H(k.name):'Levels'}</a><h1 class="ctitle">${H(film.t)}</h1><p>${H(film.blurb||'')}</p><p class="ar arx">${H(film.ar||'')}</p></div></section>
-  <section class="sec"><h2>Scenes · المشاهد</h2><div class="stiles">${D.scenes.map((s,i)=>{const b=progOf(film.id,i+1);return `<a class="stile" href="#film/${film.id}/${i+1}"><div class="sth"><img src="https://i.ytimg.com/vi/${s.yt}/hqdefault.jpg" alt="" loading="lazy"><span class="sn">Scene ${i+1}</span>${b!=null?`<span class="sok">✓ ${b}%</span>`:''}<span class="spl">▶</span></div><div class="stt"><b>${H(s.t)}</b><span>${H(s.g)}</span></div></a>`;}).join('')}</div></section>`);
+  <section class="sec"><h2>Scenes · المشاهد</h2><div class="stiles">${D.scenes.map((s,i)=>{const b=progOf(film.id,i+1);return `<a class="stile" href="#film/${film.id}/${i+1}"><div class="sth"><img src="https://i.ytimg.com/vi/${s.yt}/hqdefault.jpg" alt="" loading="lazy"><span class="sn">Scene ${i+1}</span>${b!=null?`<span class="sok">✓ ${b}%</span>`:''}<span class="spl">▶</span></div><div class="stt"><b>${H(s.t)}</b><span>${H(s.g)}</span></div></a>`;}).join('')}</div></section>${progPanel()}`);
 }
 function scenePage(){
  const D=DATA(film.id),s=D.scenes[cur];LS.set('lpm-last',{f:film.id,s:cur});
@@ -184,7 +184,7 @@ function scenePage(){
    <div class="tabs stabs">${TABS.map(([k,n,a])=>`<button data-tab="${k}" aria-selected="${k===sceneTab}">${n}<small class="arx ar"> ${a}</small></button>`).join('')}</div>
    <div id="panel"></div>
    <div class="snav">${cur>0?`<a class="btn ghost" href="#film/${film.id}/${cur}">← Scene ${cur}</a>`:'<span></span>'}${cur<D.scenes.length-1?`<a class="btn red" href="#film/${film.id}/${cur+2}">Scene ${cur+2} →</a>`:''}</div></section>`);
- SP=null;const vids=[s.yt].concat(s.alt||[]);let vi=0;loadYT().then(()=>{if(!$('#ytp'))return;SP=new YT.Player('ytp',{events:{onError:()=>{if(++vi<vids.length&&SP&&SP.loadVideoById)SP.loadVideoById({videoId:vids[vi],startSeconds:0});}},videoId:s.yt,playerVars:Object.assign({cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1,modestbranding:1},s.st?{start:s.st}:{},s.en?{end:s.en}:{})});});
+ SP=null;const vids=[s.yt].concat(s.alt||[]);let vi=0;loadYT().then(()=>{if(!$('#ytp'))return;SP=new YT.Player('ytp',{events:{onStateChange:e=>{clearTimeout(SP&&SP._sw);if(e.data===1){const key=film.id+'/'+(cur+1);SP._sw=setTimeout(()=>trkSet('seen',key,1),15000);}},onError:()=>{if(++vi<vids.length&&SP&&SP.loadVideoById)SP.loadVideoById({videoId:vids[vi],startSeconds:0});}},videoId:s.yt,playerVars:Object.assign({cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1,modestbranding:1},s.st?{start:s.st}:{},s.en?{end:s.en}:{})});});
  panel();
 }
 function clipOf(type,i){const sc=DATA(film.id).scenes[cur]||{};const c=SET.clips[`${film.id}/${cur+1}/${type}/${i}`]||(type==='expr'?SET.clips[`${film.id}/${cur+1}/${i}`]:null)||(sc.cl||{})[`${type}/${i}`];return c&&c[0]!=null&&c[1]!=null?c:null;}
@@ -218,7 +218,7 @@ function panel(){
  const P=$('#panel');if(!P)return;const s=DATA(film.id).scenes[cur];
  if(s.watch){P.innerHTML=`<div class="lock"><div class="lk">🍿</div><h3>Story scene</h3><p class="ar">المشهد ده للفرجة بس عشان تفهم القصة. اتفرج واستمتع، والدرس بيكمل في المشهد اللي بعده.</p></div>`;const tb=document.querySelector('.stabs');if(tb)tb.style.display='none';return;}
  if(!canLearn(film)){P.innerHTML=lockCard();return;}
- const t=sceneTab;
+ const t=sceneTab;if(['words','expr','slang','idioms','gram'].includes(t))trkSet('study',film.id+'/'+(cur+1),1);
  if(t==='words')P.innerHTML=`<div class="cards">${s.words.map(([w,ipa,l,ar,def,ex],i)=>`<div class="wc" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(w)}" aria-label="Listen to ${H(w)}">🔊</button><div class="ipa">${LVC[l][0]}</div><div class="w">${H(w)}</div><div class="ipa">${H(ipa)}</div><p class="def">${H(def)}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(ex)}</p>${hearBtn('words',i)}</div>`).join('')}</div>`;
  if(t==='expr'||t==='slang'||t==='idioms'){const L=s[t]||[];P.innerHTML=L.length?`<div class="cards">${L.map(([e,ar,def,use,line],i)=>`<div class="wc ec" style="--c:${t==='slang'?'#ff6b81':t==='idioms'?'#a34cff':'#ffc85c'}"><button class="say" data-say="${H(e)}" aria-label="Listen">🔊</button><div class="w">${H(e)}</div>${line?`<div class="line"><span>🎬 In the scene</span>“${H(line)}”</div>`:''}<p class="def">${H(def)}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(use)}</p>${hearBtn(t,i)}</div>`).join('')}</div>`:'<p class="mut">Nothing here for this scene.</p>';}
  if(t==='gram')P.innerHTML=`<div class="gg">${s.gram.map(g=>`<div class="gc"><small>${g.lv}</small><h3>${H(g.t)}</h3><p>${H(g.d)}</p><table>${g.rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join('')}</table><div class="tip">${H(g.tip)}</div></div>`).join('')}</div>`;
@@ -228,12 +228,51 @@ function panel(){
 function answer(btn){
  const card=btn.closest('.q');if(card.dataset.done)return;card.dataset.done=1;
  const qs=DATA(film.id).scenes[cur].quiz,x=qs[+card.dataset.i],j=+btn.dataset.j,bs=card.querySelectorAll('.opts button');
- bs[x[2]].classList.add('ok');if(j===x[2]){score++;card.querySelector('.fb').textContent='Correct!';}else{btn.classList.add('no');card.querySelector('.fb').textContent='Answer: '+x[1][x[2]];}
+ bs[x[2]].classList.add('ok');if(j===x[2]){score++;card.querySelector('.fb').textContent='Correct!';missFrom(x[0],-1);}else{btn.classList.add('no');missFrom(x[0],1);card.querySelector('.fb').textContent='Answer: '+x[1][x[2]];}
  $('#score').textContent=score+' / '+qs.length;
  if($$('.q').every(c=>c.dataset.done)&&PROFILE){const pct=Math.round(score/qs.length*100),k=film.id+'/'+(cur+1);PROFILE.prog=PROFILE.prog||{};if(PROFILE.prog[k]==null||pct>PROFILE.prog[k]){PROFILE.prog[k]=pct;API.saveProg();}toast(pct>=80?`🎉 ${pct}% — great job!`:`${pct}% — try again to improve`);}
 }
 
 
+
+/* ---------- progress tracking ---------- */
+function TRK(){const l=LS.get('lpm-trk',{seen:{},study:{},miss:{}});const p=(PROFILE&&PROFILE.trk)||{};const m=k=>Object.assign({},l[k]||{},p[k]||{});return {seen:m('seen'),study:m('study'),miss:Object.assign({},l.miss||{},p.miss||{})};}
+function trkSet(k,key,v){const t=TRK();if(v==null)delete t[k][key];else t[k][key]=v;LS.set('lpm-trk',t);if(PROFILE){PROFILE.trk=t;clearTimeout(trkSet.t);trkSet.t=setTimeout(()=>API.saveProg(),1500);}}
+const lessonScenes=fid=>DATA(fid).scenes.map((s,i)=>[s,i+1]).filter(([s])=>!s.watch);
+function filmStats(fid){const D=DATA(fid),t=TRK(),L=lessonScenes(fid),P=(PROFILE&&PROFILE.prog)||{};
+ const seen=D.scenes.filter((s,i)=>t.seen[fid+'/'+(i+1)]).length,study=L.filter(([s,n])=>t.study[fid+'/'+n]).length,qd=L.filter(([s,n])=>P[fid+'/'+n]!=null);
+ const avg=qd.length?Math.round(qd.reduce((x,[s,n])=>x+P[fid+'/'+n],0)/qd.length):null;return {N:D.scenes.length,L:L.length,seen,study,quiz:qd.length,avg,final:P[fid+'/final']};}
+function progPanel(){const fid=film.id,S=filmStats(fid),ok=canLearn(film);const bar=(ic,t,ar,v,m,extra)=>`<div class="pg"><div class="pgh"><span>${ic} ${t} <small class="ar">${ar}</small></span><b>${v} / ${m}${extra||''}</b></div><div class="pgb"><i style="width:${m?Math.round(v/m*100):0}%"></i></div></div>`;
+ return `<section class="sec"><h2>📊 My progress · تقدّمي</h2><div class="pgrid2">${bar('🎬','Watched','اتفرجت',S.seen,S.N)}${bar('📖','Studied','ذاكرت',S.study,S.L)}${bar('✅','Scene quizzes','كويزات المشاهد',S.quiz,S.L,S.avg!=null?` · ${S.avg}%`:'')}
+  <div class="pg final"><div class="pgh"><span>🏆 Final film test <small class="ar">الامتحان النهائي</small></span><b>${S.final!=null?S.final+'%':'—'}</b></div>${S.final!=null?`<div class="grade">${gradeOf(S.final)}</div>`:''}</div></div>
+  <div class="ptools">${ok?`<a class="btn red" href="#fq/${fid}">🏆 Final film test</a><a class="btn ghost" href="#rv/${fid}">📚 Review my words</a><a class="btn ghost" href="#rv/${fid}/miss">🔁 My mistakes</a>`:`<p class="ar mut">🔒 المراجعة والامتحان النهائي للمشتركين.</p>`}</div></section>`;}
+function gradeOf(p){return p>=90?'Excellent! ممتاز 🌟':p>=75?'Very good! جيد جدًا 👏':p>=60?'Good · جيد 👍':'Keep practising · كمّل تدريب 💪';}
+/* ---------- final film test ---------- */
+let FQ=null;
+function finalQuiz(fid){const f=FD(fid);if(!f||!DATA(fid))return home();film=f;if(!canLearn(f)){location.hash='#film/'+fid;return;}
+ const pool=[];lessonScenes(fid).forEach(([s,n])=>(s.quiz||[]).forEach(q=>pool.push([n,q])));
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ FQ={fid,qs:pool.slice(0,Math.min(15,pool.length)),score:0,done:0};
+ shell(`<section class="sec phd"><a class="back" href="#film/${fid}">← ${H(f.t)}</a><h1>🏆 Final test · ${H(f.t)}</h1><p class="ar">${FQ.qs.length} سؤال من كل مشاهد الفيلم. الدرجة النهائية بتتسجل في لوحة تقدّمك.</p></section>
+ <section class="sec"><div class="qh"><span id="fqS">0 / ${FQ.qs.length}</span></div>${FQ.qs.map(([n,x],i)=>`<div class="q fq" data-i="${i}"><p><small class="sn2">Scene ${n}</small> ${i+1}. ${H(x[0])}</p><div class="opts">${x[1].map((o,j)=>`<button data-fj="${j}">${H(o)}</button>`).join('')}</div><div class="fb"></div></div>`).join('')}<div id="fqEnd"></div></section>`);}
+function fqAnswer(btn){const card=btn.closest('.fq');if(card.dataset.done)return;card.dataset.done=1;const [n,x]=FQ.qs[+card.dataset.i],j=+btn.dataset.fj,bs=card.querySelectorAll('.opts button');bs[x[2]].classList.add('ok');
+ if(j===x[2]){FQ.score++;card.querySelector('.fb').textContent='Correct!';}else{btn.classList.add('no');card.querySelector('.fb').textContent='Answer: '+x[1][x[2]];missFrom(x[0],1);}
+ FQ.done++;$('#fqS').textContent=FQ.score+' / '+FQ.qs.length;
+ if(FQ.done===FQ.qs.length){const pct=Math.round(FQ.score/FQ.qs.length*100);PROFILE&&(PROFILE.prog=PROFILE.prog||{});if(PROFILE&&(PROFILE.prog[FQ.fid+'/final']==null||pct>PROFILE.prog[FQ.fid+'/final'])){PROFILE.prog[FQ.fid+'/final']=pct;API.saveProg();}
+  $('#fqEnd').innerHTML=`<div class="fqres"><div class="big">${pct}%</div><h3>${gradeOf(pct)}</h3><p>${FQ.score} / ${FQ.qs.length}</p><a class="btn red" href="#fq/${FQ.fid}">Try again</a> <a class="btn ghost" href="#rv/${FQ.fid}/miss">🔁 Review my mistakes</a> <a class="btn ghost" href="#film/${FQ.fid}">← Film</a></div>`;$('#fqEnd').scrollIntoView({behavior:'smooth'});toast('🏆 '+pct+'%');}}
+function missFrom(q,d){const m=/"([^"]+)"/.exec(q);if(!m)return;const k=film.id+'|'+m[1];const t=TRK();const v=(t.miss[k]||0)+d;trkSet('miss',k,v>0?v:null);}
+/* ---------- review all words ---------- */
+let RV={f:'all',flip:false};
+function reviewPage(fid,mode){const f=FD(fid);if(!f||!DATA(fid))return home();film=f;if(!canLearn(f)){location.hash='#film/'+fid;return;}
+ if(mode==='miss')RV.f='miss';
+ const t=TRK(),items=[];lessonScenes(fid).forEach(([s,n])=>{(s.words||[]).forEach((w,i)=>items.push({k:'words',i,n,t:w[0],sub:w[1],def:w[4],ar:w[3],ex:w[5],lv:w[2]}));[['expr','Expression'],['slang','Slang'],['idioms','Idiom']].forEach(([ty,lab])=>(s[ty]||[]).forEach((x,i)=>items.push({k:ty,i,n,t:x[0],sub:lab,def:x[2],ar:x[1],ex:x[4]})));});
+ const miss=it=>t.miss[fid+'|'+it.t];
+ const F=RV.f==='all'?items:RV.f==='miss'?items.filter(miss):items.filter(it=>it.k===RV.f);
+ const tabs=[['all','All','الكل'],['words','Words','الكلمات'],['expr','Expressions','التعبيرات'],['slang','Slang','السلانج'],['idioms','Idioms','الإيديمز'],['miss','My mistakes','أخطائي']];
+ shell(`<section class="sec phd"><a class="back" href="#film/${fid}">← ${H(f.t)}</a><h1>📚 Review · ${H(f.t)}</h1><p class="ar">كل كلمات وتعبيرات الفيلم في مكان واحد. دوس 🎬 عشان تسمعها في المشهد.</p></section>
+ <section class="sec"><div class="tabs stabs rvt">${tabs.map(([k,n,ar])=>`<button data-rv="${k}" aria-selected="${RV.f===k}">${n} <small class="ar arx">${ar}</small></button>`).join('')}<button data-flip="1" aria-selected="${RV.flip}">🃏 Flashcards</button></div>
+ <p class="mut">${F.length} items</p>
+ ${F.length?`<div class="cards">${F.map(it=>`<div class="wc rv ${RV.flip?'flip':''}" style="--c:${it.k==='words'?(LVC[it.lv]||LVC.easy)[1]:it.k==='slang'?'#ff6b81':it.k==='idioms'?'#a34cff':'#ffc85c'}"><button class="say" data-say="${H(it.t)}" aria-label="Listen">🔊</button><div class="ipa">${H(it.sub)} · Scene ${it.n}${miss(it)?' · ❗':''}</div><div class="w">${H(it.t)}</div><div class="back2"><p class="def">${H(it.def)}</p><p class="ar arx">${H(it.ar)}</p>${it.ex?`<p class="ex">“${H(it.ex)}”</p>`:''}</div>${RV.flip?'<button class="reveal" data-reveal="1">Show meaning</button>':''}<a class="hear" href="#film/${fid}/${it.n}" data-goh="${it.n}:${it.k}:${it.i}">🎬 Hear it in Scene ${it.n}</a>${miss(it)?`<button class="gotit" data-got="${H(it.t)}">✓ I know it now</button>`:''}</div>`).join('')}</div>`:`<p class="ar">${RV.f==='miss'?'مفيش أخطاء متسجلة. حل الكويزات والامتحان النهائي، والكلمات اللي هتغلط فيها هتظهر هنا.':'مفيش حاجة هنا.'}</p>`}</section>`);}
 /* ---------- printable worksheet (PDF) ---------- */
 function worksheet(fid,n){
  const f=FD(fid),D=DATA(fid);if(!f||!D)return home();const s=D.scenes[n-1];if(!s||s.watch)return home();film=f;cur=n-1;
@@ -367,7 +406,7 @@ function render(){
  if(h==='admin')return admin();
  if(h==='account')return account();
  const lv=/^level\/(\w+)$/.exec(h);if(lv)return levelPage(lv[1]);
- document.body.classList.remove('wsmode');const wsm=/^ws\/([\w-]+)\/(\d+)$/.exec(h);if(wsm)return worksheet(wsm[1],+wsm[2]);
+ document.body.classList.remove('wsmode');const fqm=/^fq\/([\w-]+)$/.exec(h);if(fqm)return finalQuiz(fqm[1]);const rvm=/^rv\/([\w-]+)(?:\/(miss))?$/.exec(h);if(rvm)return reviewPage(rvm[1],rvm[2]);const wsm=/^ws\/([\w-]+)\/(\d+)$/.exec(h);if(wsm)return worksheet(wsm[1],+wsm[2]);
  const m=/^film\/([\w-]+)(?:\/(\d+))?$/.exec(h);
  if(m){const f=FD(m[1]);if(!f)return home();if(!ready(f)){home();return toast(`🎬 ${f.t} — coming soon · قريب جدًا`);}
   film=f;const L=DATA(f.id).scenes.length;if(!m[2])return filmPage();const n=+m[2];cur=n>=1&&n<=L?n-1:0;return scenePage();}
@@ -389,6 +428,12 @@ document.addEventListener('click',async e=>{
  const sy=c('[data-say]');if(sy)return say(sy.dataset.say);
  const tb=c('[data-tab]');if(tb){sceneTab=tb.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===tb));return panel();}
  if(c('#wsPrint'))return window.print();
+ const fj=c('[data-fj]');if(fj)return fqAnswer(fj);
+ const rv=c('[data-rv]');if(rv){RV.f=rv.dataset.rv;return reviewPage(film.id);}
+ if(c('[data-flip]')){RV.flip=!RV.flip;return reviewPage(film.id);}
+ const rvl=c('[data-reveal]');if(rvl){rvl.closest('.rv').classList.remove('flip');rvl.remove();return;}
+ const got=c('[data-got]');if(got){trkSet('miss',film.id+'|'+got.dataset.got,null);toast('✓');return reviewPage(film.id);}
+ const goh=c('[data-goh]');if(goh){e.preventDefault();const [n,k,i]=goh.dataset.goh.split(':');sceneTab=k;location.hash='#film/'+film.id+'/'+n;const go=()=>{if(SP&&SP.seekTo)hearIt(k,+i);else setTimeout(go,500)};setTimeout(go,1500);return;}
  if(c('#shOn')||c('#shOff'))return shToggle();if(c('#shRep'))return shPlay(SH.i);if(c('#shNext'))return shPlay(SH.i+1);
  const hr=c('[data-hear]');if(hr){const [ty,i]=hr.dataset.hear.split(':');return hearIt(ty,+i);}
  if(c('#qReset'))return panel();
