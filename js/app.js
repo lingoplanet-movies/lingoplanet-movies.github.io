@@ -295,12 +295,12 @@ let YTP=null,ytReady=null;
 function loadYT(){if(ytReady)return ytReady;ytReady=new Promise(r=>{if(window.YT&&YT.Player)return r();window.onYouTubeIframeAPIReady=r;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);});return ytReady;}
 function clipsPanel(){
  const films=FILMS.filter(ready);const D=DATA(ADM.ceFilm),n=ADM.ceScene,s=D.scenes[n-1];
- $('#apanel').innerHTML=`<p class="mut ar">شغّل المشهد، ولما التعبير يتقال دوس <b>Start</b>، ولما يخلص دوس <b>End</b>. بعدها الطالب هيشوف زرار "Watch the moment" يشغّله اللحظة دي بس. وفي الآخر اضغط <b>Save</b>.</p>
+ $('#apanel').innerHTML=`<p class="mut ar">شغّل المشهد، ولما التعبير يتقال دوس <b>Start</b>، ولما يخلص دوس <b>End</b>. بعدها الطالب هيشوف زرار "Hear it in the movie" يشغّله اللحظة دي بس. وفي الآخر اضغط <b>Save</b>.</p>
   <div class="cehead"><select id="ceF">${films.map(f=>`<option value="${f.id}" ${f.id===ADM.ceFilm?'selected':''}>${H(f.t)}</option>`).join('')}</select>
    <select id="ceS">${D.scenes.map((x,i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>Scene ${i+1} · ${H(x.t)}</option>`).join('')}</select><button class="btn red" id="ceSave">💾 Save</button></div>
   <div class="cegrid"><div class="ceplayer"><div id="cePlayer"></div><div class="cenow">Now: <b id="ceNow">0:00</b></div></div>
-  <div class="celist">${s.expr.map(([e,l,ar,use,line],i)=>{const c=SET.clips[`${ADM.ceFilm}/${n}/${i}`]||[];return `<div class="cerow" data-ci="${i}"><b>${H(e)}</b>${line?`<small>“${H(line)}”</small>`:''}
-   <div class="cebtns"><button data-cs>⏱ Start <span>${c[0]!=null?fmtT(c[0]):'—'}</span></button><button data-ce>⏱ End <span>${c[1]!=null?fmtT(c[1]):'—'}</span></button><button data-ct>▶ Test</button><button data-cx>✖</button></div></div>`;}).join('')}</div></div>`;
+  <div class="celist">${[['words','Words'],['expr','Expressions'],['slang','Slang'],['idioms','Idioms']].map(([ty,nm])=>(s[ty]||[]).length?`<h4 class="cesec">${nm}</h4>`+s[ty].map((x,i)=>{const line=ty==='words'?'':x[4];const c=SET.clips[`${ADM.ceFilm}/${n}/${ty}/${i}`]||(ty==='expr'?SET.clips[`${ADM.ceFilm}/${n}/${i}`]:null)||[];return `<div class="cerow" data-ci="${ty}/${i}"><b>${H(x[0])}</b>${line?`<small>“${H(line)}”</small>`:''}
+   <div class="cebtns"><button data-cs>⏱ Start <span>${c[0]!=null?fmtT(c[0]):'—'}</span></button><button data-ce>⏱ End <span>${c[1]!=null?fmtT(c[1]):'—'}</span></button><button data-ct>▶ Test</button><button data-cx>✖</button></div></div>`;}).join(''):'').join('')}</div></div>`;
  loadYT().then(()=>{if(YTP){try{YTP.destroy()}catch(e){}}YTP=new YT.Player('cePlayer',{videoId:s.yt,playerVars:{cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1}});});
  clearInterval(clipsPanel.t);clipsPanel.t=setInterval(()=>{const e=$('#ceNow');if(!e){clearInterval(clipsPanel.t);return;}try{e.textContent=fmtT(YTP.getCurrentTime());}catch(x){}},400);
 }

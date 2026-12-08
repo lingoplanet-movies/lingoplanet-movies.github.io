@@ -269,3 +269,4 @@ body{background:#07070b}
 .snav{display:flex;justify-content:space-between;margin-top:26px}
 .noar .arx{display:none!important}
 .scn .cards,.scn .gg{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}.scn .wc{width:auto;max-width:none}
+.cesec{margin:14px 0 6px;color:#ffc85c;font:700 15px Fredoka,system-ui}
