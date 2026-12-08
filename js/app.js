@@ -192,10 +192,11 @@ function clipOf(type,i){const sc=DATA(film.id).scenes[cur]||{};const c=SET.clips
 let SH={on:false,i:0,t:null,wait:null};
 function shSegs(){return (DATA(film.id).scenes[cur].seg)||[];}
 function shUI(){const b=$('#shOn');if(!b)return;b.classList.toggle('on',SH.on);b.textContent=SH.on?'🎤 Shadowing: ON':'🎤 Shadowing';$('.shctl').style.display=SH.on?'inline-flex':'none';const n=shSegs().length;$('#shN').textContent=SH.on?`Line ${SH.i+1} / ${n}`:'';}
+function shCaps(){try{SP.loadModule('captions');SP.setOption('captions','track',{languageCode:'en'});SP.setOption('captions','fontSize',3);SP.setOption('captions','displaySettings',{background:'#000000',backgroundOpacity:0.75,fontFamily:4,textOpacity:1,color:'#ffffff'});}catch(e){}}
 function shPlay(i){const S=shSegs(),sc=DATA(film.id).scenes[cur];if(!SP||!SP.seekTo||!S.length)return;SH.i=Math.max(0,Math.min(i,S.length-1));clearTimeout(SH.wait);clearInterval(SH.t);
- const a=S[SH.i],b=SH.i+1<S.length?S[SH.i+1]:(sc.en||a+8);SP.seekTo(Math.max(0,a-0.2),true);SP.playVideo();shUI();
+ const a=S[SH.i],b=SH.i+1<S.length?S[SH.i+1]:(sc.en||a+8);SP.seekTo(Math.max(0,a-0.2),true);SP.playVideo();shCaps();setTimeout(shCaps,800);shUI();
  SH.t=setInterval(()=>{let t=0;try{t=SP.getCurrentTime()}catch(e){}if(t>=b-0.15){clearInterval(SH.t);SP.pauseVideo();const gap=Math.min(9,Math.max(2.5,(b-a)*1.1));SH.wait=setTimeout(()=>{if(SH.on&&SH.i+1<S.length)shPlay(SH.i+1);else if(SH.on){SH.on=false;shUI();toast('🎉 Great shadowing!');}},gap*1000);}},150);}
-function shToggle(){SH.on=!SH.on;clearTimeout(SH.wait);clearInterval(SH.t);if(SH.on){try{SP.loadModule('captions');SP.setOption('captions','track',{languageCode:'en'});SP.setOption('captions','fontSize',2);}catch(e){}let t=0;try{t=SP.getCurrentTime()}catch(e){}const S=shSegs();let i=0;while(i+1<S.length&&S[i+1]<=t)i++;shPlay(i);toast('🎤 Listen… then repeat the line');}else{try{SP.pauseVideo()}catch(e){}}shUI();}
+function shToggle(){SH.on=!SH.on;clearTimeout(SH.wait);clearInterval(SH.t);if(SH.on){shCaps();let t=0;try{t=SP.getCurrentTime()}catch(e){}const S=shSegs();let i=0;while(i+1<S.length&&S[i+1]<=t)i++;shPlay(i);toast('🎤 Listen… then repeat the line');}else{try{SP.pauseVideo()}catch(e){}}shUI();}
 function hearIt(type,i){SH.on=false;clearTimeout(SH.wait);clearInterval(SH.t);shUI();const c=clipOf(type,i);if(!c||!SP||!SP.seekTo)return toast('Loading the video…');
  clearTimeout(spTimer);SP.seekTo(Math.max(0,c[0]-0.3),true);SP.playVideo();$('.vwrap').scrollIntoView({behavior:'smooth',block:'start'});
  spTimer=setTimeout(()=>{try{SP.pauseVideo()}catch(e){}},(c[1]-c[0]+0.8)*1000);}
