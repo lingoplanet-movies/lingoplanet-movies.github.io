@@ -134,19 +134,18 @@ function shell(inner){app.innerHTML=`${posterWall()}<div class="mv ${arOn()?'':'
 
 /* ---------- pages ---------- */
 function library(){
- const f=FILMS.find(ready)||FILMS[0];const last=LS.get('lpm-last',null),lf=last&&FD(last.f),ld=lf&&DATA(lf.id);
- shell(`<section class="hero lib">${heroBg(f,'hero')}<div class="beams"></div>${seats}<div class="htxt">
-   ${marquee('Now showing')}<span class="badge">Featured film</span><h1>${H(f.t)}</h1>
-   <div class="meta"><b>${H(f.lv)}</b><span>${H(f.st)} · ${f.y}</span>${DATA(f.id)?`<span>${DATA(f.id).scenes.length} scenes</span>`:''}<span>English subtitles</span></div>
-   <p>${H(f.blurb)}</p><p class="ar arx">${H(f.ar)}</p>
-   <div class="btns"><a class="btn white" href="#film/${f.id}">▶ Start the film</a>${USER?'':`<button class="btn ghost" id="signIn2">Sign in</button>`}</div></div></section>
+ const last=LS.get('lpm-last',null),lf=last&&FD(last.f),ld=lf&&DATA(lf.id);
+ shell(`<section class="lobby"><div class="beams"></div>
+   ${marquee('Now showing')}
+   <h1>Learn English<br>through <em>movies</em></h1>
+   <p class="ar lob-ar">اتعلم إنجليزي من الأفلام: اتفرج على المشهد، وافهم الكلمات والسلانج والجرامر، واتكلم.</p>
+   ${USER?'':`<div class="btns" style="justify-content:center"><button class="btn red" id="signIn2">Sign in · سجّل</button></div>`}
+   <div class="pgrid">${FILMS.map(x=>poster(x,'g')).join('')}</div>${seats}</section>
   ${ld&&ld.scenes[last.s]?`<section class="sec"><h2>Continue watching</h2><div class="row"><a class="scene on" href="#film/${lf.id}/${last.s+1}"><div class="thumb" style="background:linear-gradient(135deg,${ld.scenes[last.s].c},#111)">${last.s+1}<small>▶ ${H(lf.t)}</small></div><div class="info"><b>${H(ld.scenes[last.s].t)}</b><span>Scene ${last.s+1} of ${ld.scenes.length}</span></div></a></div></section>`:''}
-  <section class="sec"><h2>Now showing</h2><div class="row">${FILMS.filter(ready).map(x=>poster(x,'n')).join('')}</div></section>
-  <section class="sec"><h2>Coming soon</h2><div class="row">${FILMS.filter(x=>!ready(x)).map(x=>poster(x,'s')).join('')}</div></section>
   <section class="sec"><h2>Easy to start</h2><div class="row">${FILMS.filter(x=>/Easy|All/.test(x.lv)).map(x=>poster(x,'e')).join('')}</div></section>
   <section class="sec how"><h2>How it works</h2><div class="steps">
    <div><b>1</b><h3>Watch</h3><p>Every scene plays inside the app with English subtitles. Free for everyone.</p></div>
-   <div><b>2</b><h3>Learn</h3><p>For subscribers: Key words, slang, idioms and grammar, with the exact moment each one is said.</p></div>
+   <div><b>2</b><h3>Learn</h3><p>For subscribers: key words, slang, idioms and grammar, with the exact moment each one is said.</p></div>
    <div><b>3</b><h3>Speak</h3><p>Discussion questions, role-plays and a quiz for every scene.</p></div></div></section>`);
 }
 function filmPage(){
