@@ -107,15 +107,16 @@ romance:`<circle cx="200" cy="260" r="120" fill="#ff8a6b"/><circle cx="200" cy="
  });
  return `<svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}${A[kind]||''}</svg>`;}
 /* decorative posters for the background wall: invented films, original art */
-const DECOR=[{t:'Starfall',art:'space',c:['#0a0d2e','#3b1d6e']},{t:'Thunder City',art:'hero',c:['#0b1438','#3a5bd8']},{t:'Lost Valley',art:'dino',c:['#2a4a1e','#d0a04a']},{t:'Full Speed',art:'race',c:['#2b0d14','#f08a24']},{t:'Moon Kingdom',art:'castle',c:['#100b2e','#6b3fc4']},{t:'Salt & Gold',art:'pirate',c:['#0b2b4a','#e08a4a']},{t:'Iron Friend',art:'robot',c:['#0c1a2a','#1aa0b8']},{t:'Wild Heart',art:'jungle',c:['#0b2a16','#e0a020']},{t:'Summer in Paris',art:'romance',c:['#3a1030','#ff7a6b']},{t:'The Last Letter',art:'drama',c:['#14060a','#4a1424']},{t:'Fog Street',art:'mystery',c:['#0a0d14','#2c3550']},{t:'Two Hearts',art:'romance',c:['#2a0f3a','#ff9a5a']},{t:'The Silent Key',art:'drama',c:['#06101e','#1c3a5a']}];
+const DECOR=[{t:'Starfall',img:'img/decor/d_scifi.jpg'},{t:'Lost Valley',img:'img/decor/d_adv1.jpg'},{t:'Summer in Paris',img:'img/decor/d_rom1.jpg'},{t:'Fog Street',img:'img/decor/d_mys1.jpg'},{t:'Wild Heart',img:'img/decor/d_adv2.jpg'},{t:'The Last Letter',img:'img/decor/d_drama.jpg'},{t:'Two Hearts',img:'img/decor/d_rom2.jpg'},{t:'The Silent Key',img:'img/decor/d_mys2.jpg'}];
+const media=(f,k,eager)=>f.img?`<img src="${f.img}" alt="" ${eager?'':'loading="lazy"'} decoding="async">`:art(f.art,f.c,k);
 const ready=f=>!!DATA(f.id);
-function poster(f,k){const r=ready(f);return `<a class="poster ${r?'':'soon'}" href="#film/${f.id}" data-film="${f.id}">${art(f.art,f.c,f.id+(k||''))}<span class="pk ${r?'':'gray'}">${r?'Now showing':'Coming soon'}</span><i class="tline">${H(f.tag||'Learn English through movies')}</i><div class="pt"><h3>${H(f.t)}</h3><span>${H(f.lv)} · ${f.y}</span><em class="bill">LINGO PLANET MOVIES PRESENTS · AN ENGLISH ADVENTURE · WORDS · SLANG · GRAMMAR · SPEAKING</em></div></a>`;}
-function heroBg(f,k){return `<div class="hbg" style="background:radial-gradient(60% 80% at 78% 30%,${f.c[1]}88,transparent 70%),linear-gradient(180deg,${f.c[0]},#0c0c11)"></div><div class="hposter">${art(f.art,f.c,k)}<b>${H(f.t)}</b></div>`;}
+function poster(f,k){const r=ready(f);return `<a class="poster ${r?'':'soon'}" href="#film/${f.id}" data-film="${f.id}">${media(f,f.id+(k||''))}<span class="pk ${r?'':'gray'}">${r?'Now showing':'Coming soon'}</span><i class="tline">${H(f.tag||'Learn English through movies')}</i><div class="pt"><h3>${H(f.t)}</h3><span>${H(f.lv)} · ${f.y}</span><em class="bill">LINGO PLANET MOVIES PRESENTS · AN ENGLISH ADVENTURE · WORDS · SLANG · GRAMMAR · SPEAKING</em></div></a>`;}
+function heroBg(f,k){return `<div class="hbg" style="background:radial-gradient(60% 80% at 78% 30%,${f.c[1]}88,transparent 70%),linear-gradient(180deg,${f.c[0]},#0c0c11)"></div><div class="hposter">${media(f,k,1)}<b>${H(f.t)}</b></div>`;}
 
 /* ---------- cinema background: a slow wall of film posters ---------- */
 function posterWall(){
  const ALL=FILMS.concat(DECOR);const cols=[0,1,2,3,4,5,6].map(c=>{const k=(c*3)%ALL.length;const list=ALL.slice(k).concat(ALL.slice(0,k));
-  const col=list.concat(list).map((f,i)=>`<div class="wp">${art(f.art,f.c,'w'+c+'_'+i)}<b>${H(f.t)}</b></div>`).join('');
+  const col=list.concat(list).map((f,i)=>`<div class="wp">${media(f,'w'+c+'_'+i)}<b>${H(f.t)}</b></div>`).join('');
   return `<div class="wcol ${c%2?'up':'down'}" style="--d:${60+c*9}s">${col}</div>`;}).join('');
  return `<div class="wall" aria-hidden="true"><div class="wtrack">${cols}</div></div><div class="wshade" aria-hidden="true"></div>`;
 }
@@ -135,7 +136,7 @@ function shell(inner){app.innerHTML=`${posterWall()}<div class="mv ${arOn()?'':'
 /* ---------- pages ---------- */
 function library(){
  const last=LS.get('lpm-last',null),lf=last&&FD(last.f),ld=lf&&DATA(lf.id);
- shell(`<section class="lobby"><div class="beams"></div>
+ shell(`<section class="lobby"><img class="lobbg" src="img/decor/audience.jpg" alt=""><div class="beams"></div>
    ${marquee('Now showing')}
    <h1>Learn English<br>through <em>movies</em></h1>
    <p class="ar lob-ar">اتعلم إنجليزي من الأفلام: اتفرج على المشهد، وافهم الكلمات والسلانج والجرامر، واتكلم.</p>

@@ -175,3 +175,11 @@ body{background:#07070b}
 .pgrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,190px),1fr));gap:16px;max-width:1240px;margin:22px auto 0}
 .pgrid .poster{width:100%}
 @media(max-width:460px){.pgrid{gap:10px}.pgrid .poster h3{font-size:13px;overflow-wrap:anywhere}.pgrid .poster .tline{font-size:9px;top:32px}.pgrid .poster .bill{display:none}.pgrid .poster .pt span{font-size:10px}.pgrid .poster .pk{font-size:9px}}
+/* real photos in posters */
+.poster img,.wp img,.hposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster::after{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,.35) 100%)}
+.poster img{transition:transform .5s}.poster:hover img{transform:scale(1.06)}
+.lobbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;filter:saturate(1.2)}
+.lobby::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,11,.4),rgba(7,7,11,.85));z-index:0}
+.lobby>*{position:relative;z-index:1}.lobby>.lobbg{position:absolute;z-index:0}.lobby>.beams,.lobby>.seats{position:absolute}
+.lobby{isolation:isolate}.lobby>.lobbg{z-index:-2}.lobby::before{z-index:-1}
