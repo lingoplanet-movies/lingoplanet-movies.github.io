@@ -61,9 +61,11 @@ function demoLogin(){
 const email=()=>((USER&&USER.email)||'').toLowerCase();
 const isOwner=()=>!!USER&&email()===OWNER;
 const isAdmin=()=>isOwner()||(!!USER&&STAFF.map(x=>x.toLowerCase()).includes(email()));
-const subOf=p=>{const s=(p||{}).sub||{};const active=!!(p&&p.status==='approved'&&s.on&&(!s.until||s.until>Date.now()));return{active,until:s.until||null,expired:!!(s.on&&s.until&&s.until<=Date.now())};};
+const PACKS=window.PACKS||[],PK=id=>PACKS.find(k=>k.id===id),packOf=f=>f&&PACKS.find(k=>k.films.includes(f.id));
+const subOf=(p,pk)=>{const s=((p||{}).subs||{})[pk]||(p||{}).sub||{};const active=!!(p&&p.status==='approved'&&s.on&&(!s.until||s.until>Date.now()));return{active,until:s.until||null,expired:!!(s.on&&s.until&&s.until<=Date.now())};};
 const isFree=f=>!!f&&(SET.freeFilms||[]).includes(f.id);
-const canLearn=f=>isAdmin()||subOf(PROFILE).active||(isFree(f||film)&&!!USER&&(!PROFILE||PROFILE.status!=='blocked'));
+const anyActive=p=>PACKS.some(k=>subOf(p,k.id).active);
+const canLearn=f=>{f=f||film;const k=packOf(f);return isAdmin()||(isFree(f)&&!!USER&&(!PROFILE||PROFILE.status!=='blocked'))||(!!k&&subOf(PROFILE,k.id).active);};
 const fmtD=t=>t?new Date(t).toLocaleDateString('en-GB'):'—';
 const fmtT=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -142,7 +144,9 @@ function library(){
    <h1>Learn English<br>through <em>movies</em></h1>
    <p class="ar lob-ar">اتعلم إنجليزي من الأفلام: اتفرج على المشهد، وافهم الكلمات والسلانج والجرامر، واتكلم.</p>
    ${USER?'':`<div class="btns" style="justify-content:center"><button class="btn red" id="signIn2">Sign in · سجّل</button></div>`}
-   <div class="pgrid">${FILMS.map(x=>poster(x,'g')).join('')}</div>${seats}</section>
+${seats}</section>
+  ${(SET.freeFilms||[]).length?`<section class="sec"><h2>🎁 Free films · أفلام مجانية</h2><div class="pgrid">${FILMS.filter(isFree).map(x=>poster(x,'f')).join('')}</div></section>`:''}
+  ${PACKS.map(k=>{const st=subOf(PROFILE,k.id);return `<section class="sec pack" style="--pc:${k.c}"><div class="phead"><h2>🎟️ ${H(k.name)}</h2><span class="ar">${H(k.ar)} · ${k.films.length} ${k.films.length===1?"فيلم":"أفلام"}</span>${isAdmin()||st.active?'<b class="pon">✅ مشترك</b>':''}</div><div class="pgrid">${k.films.map(FD).filter(Boolean).map(x=>poster(x,k.id)).join('')}</div></section>`;}).join('')}
   ${ld&&ld.scenes[last.s]?`<section class="sec"><h2>Continue watching</h2><div class="row"><a class="scene on" href="#film/${lf.id}/${last.s+1}"><div class="thumb" style="background:linear-gradient(135deg,${ld.scenes[last.s].c},#111)">${last.s+1}<small>▶ ${H(lf.t)}</small></div><div class="info"><b>${H(ld.scenes[last.s].t)}</b><span>Scene ${last.s+1} of ${ld.scenes.length}</span></div></a></div></section>`:''}
   <section class="sec"><h2>Easy to start</h2><div class="row">${FILMS.filter(x=>/Easy|All/.test(x.lv)).map(x=>poster(x,'e')).join('')}</div></section>
   <section class="sec how"><h2>How it works</h2><div class="steps">
@@ -177,10 +181,10 @@ function lockCard(f){f=f||film;
  if(!USER&&isFree(f)) return `<div class="lock"><div class="lk">🎁</div><h3>This film is FREE</h3><p class="ar">الفيلم ده مجاني! سجّل بالجيميل بس، ويتفتحلك الشرح كله على طول.</p>${inside}<button class="btn red" id="signIn3">Sign in with Google</button></div>`;
  if(!USER) return `<div class="lock"><div class="lk">🔒</div><h3>Sign in to start the lessons</h3><p class="ar">المشاهد متاحة للكل. سجّل بالجيميل واشترك عشان يتفتحلك الشرح: الكلمات والتعبيرات والجرامر والكويز.</p>${inside}<button class="btn red" id="signIn3">Sign in with Google</button></div>`;
  if(!PROFILE) return `<div class="lock"><div class="lk">✍️</div><h3>Finish your sign-up</h3><button class="btn red" id="toProfile">Complete my info</button></div>`;
- const st=subOf(PROFILE);
- const msg=`السلام عليكم 👋\nعايز أشترك في Lingo Planet Movies.\nالاسم: ${PROFILE.name}\nالجيميل: ${PROFILE.email}\nالموبايل: ${PROFILE.phone||''}`;
- return `<div class="lock"><div class="lk">🎟️</div><h3>${PROFILE.status==='blocked'?'Your account is paused':st.expired?'Your subscription ended':'Subscribe to open the lessons'}</h3>
-  <p class="ar">${PROFILE.status==='blocked'?'حسابك متوقف. كلّم الأدمن.':st.expired?'اشتراكك خلص. جدّده من الأدمن على الواتساب.':'ادفع الاشتراك وابعت سكرين الدفع مع الجيميل بتاعك للأدمن على الواتساب، وهيتفتحلك الشرح في كل الأفلام على طول.'}</p>
+ const pk=packOf(f),st=subOf(PROFILE,pk&&pk.id);
+ const msg=`السلام عليكم 👋\nعايز أشترك في باقة ${pk?pk.name+' ('+pk.ar+')':''} في Lingo Planet Movies.\nالاسم: ${PROFILE.name}\nالجيميل: ${PROFILE.email}\nالموبايل: ${PROFILE.phone||''}`;
+ return `<div class="lock"><div class="lk">🎟️</div><h3>${PROFILE.status==='blocked'?'Your account is paused':st.expired?'Your subscription ended':(pk?`Subscribe to the ${H(pk.name)} pack`:'Subscribe to open the lessons')}</h3>
+  <p class="ar">${PROFILE.status==='blocked'?'حسابك متوقف. كلّم الأدمن.':st.expired?'اشتراكك خلص. جدّده من الأدمن على الواتساب.':`الفيلم ده في ${pk?H(pk.ar):'باقة'} (10 أفلام). ادفع اشتراك الباقة وابعت سكرين الدفع مع الجيميل بتاعك للأدمن على الواتساب، وهتتفتحلك الأفلام العشرة على طول.`}</p>
   ${inside}<div class="mail" dir="ltr">${H(PROFILE.email)}</div>${contactBtns(msg)}<button class="btn ghost" id="refresh">🔄 دفعت؟ اضغط هنا بعد التفعيل</button></div>`;
 }
 function wordCard(w,ipa,l,ar,ex,D){return `<div class="wc" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(w)}" aria-label="Listen to ${H(w)}">🔊</button><div class="w">${H(w)}</div><div class="ipa">${H(ipa)}</div><p class="def">${H(D.def[w]||'')}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(ex)}</p></div>`;}
@@ -216,20 +220,20 @@ function profileForm(){
 }
 function account(){
  if(!USER)return library();if(!PROFILE)return profileForm();
- const st=subOf(PROFILE);const prog=PROFILE.prog||{};
+ const act=anyActive(PROFILE);const prog=PROFILE.prog||{};
  const msg=`السلام عليكم 👋\nسجّلت في Lingo Planet Movies وعايز أفعّل اشتراكي.\nالاسم: ${PROFILE.name}\nالجيميل: ${PROFILE.email}\nالموبايل: ${PROFILE.phone||''}`;
  shell(`<section class="sec auth"><div class="card">
   ${LS.get('lpm-newreg',0)?`<h2>✅ تم التسجيل!</h2><p class="ar mut">خد سكرين شوت للصفحة دي وابعتها للأدمن على الواتساب مع سكرين الدفع، وهيتفتحلك الاشتراك.</p>`:`<h2>My account</h2>`}
   <div class="idbox"><div>👤 <b>${H(PROFILE.name)}</b></div><div dir="ltr">📧 ${H(PROFILE.email)}</div><div dir="ltr">📱 ${H(PROFILE.phone||'')}</div>
-   <div>🎟️ ${st.active?`<b class="okc">Active</b> until ${fmtD(st.until)}`:PROFILE.status==='blocked'?'<b class="noc">Paused</b>':st.expired?'<b class="noc">Ended</b> '+fmtD(st.until):'<b class="wc2">Waiting for approval</b>'}</div></div>
-  ${st.active?'':contactBtns(msg)}
+   ${PROFILE.status==='blocked'?'<div>🎟️ <b class="noc">Paused</b></div>':PACKS.map(k=>{const st=subOf(PROFILE,k.id);return `<div>🎟️ ${H(k.name)}: ${st.active?`<b class="okc">Active</b> until ${fmtD(st.until)}`:st.expired?'<b class="noc">Ended</b> '+fmtD(st.until):'<b class="wc2">Not subscribed</b>'}</div>`;}).join('')}</div>
+  ${act?'':contactBtns(msg)}
   ${Object.keys(prog).length?`<h3 style="margin-top:18px">My progress</h3><div class="prog">${Object.keys(prog).map(k=>{const [f,n]=k.split('/');const D=DATA(f);return D&&D.scenes[n-1]?`<div><span>${H(FD(f).t)} · ${H(D.scenes[n-1].t)}</span><b>${prog[k]}%</b></div>`:'';}).join('')}</div>`:''}
   <div class="btns" style="margin-top:16px"><a class="btn white" href="#">🎬 Go to films</a><button class="btn ghost" id="refresh">🔄 Check again</button><button class="btn ghost" id="pEdit">✏️ Edit</button><button class="btn ghost" id="logout2">Log out</button></div></div></section>`);
  LS.set('lpm-newreg',0);
 }
 
 /* ---------- admin dashboard ---------- */
-let ADM={tab:'students',filter:'pending',q:'',list:[],ceFilm:'zootopia',ceScene:1};
+let ADM={pk:{},tab:'students',filter:'pending',q:'',list:[],ceFilm:'zootopia',ceScene:1};
 async function admin(){
  if(!isAdmin())return library();
  shell(`<section class="sec adm"><div class="ahead"><h2>Dashboard</h2><div class="tabs">${[['students','Students · الطلاب'],['films','Films · الأفلام'],['clips','Clips · اللقطات'],['settings','Settings · الإعدادات']].map(([k,n])=>`<button data-atab="${k}" aria-selected="${ADM.tab===k}">${n}</button>`).join('')}</div></div><div id="apanel"><p class="mut">Loading…</p></div></section>`);
@@ -238,7 +242,7 @@ async function admin(){
  if(ADM.tab==='settings')settingsPanel();
  if(ADM.tab==='films')filmsPanel();
 }
-function grp(s){const st=subOf(s);return s.status==='blocked'?'blocked':st.active?'active':st.expired?'expired':'pending';}
+function grp(s){return s.status==='blocked'?'blocked':anyActive(s)?'active':PACKS.some(k=>subOf(s,k.id).expired)?'expired':'pending';}
 function studentsPanel(){
  const L=ADM.list.slice().sort((a,b)=>(b.created||0)-(a.created||0));
  const cnt=k=>L.filter(s=>k==='all'||grp(s)===k).length;
@@ -246,13 +250,13 @@ function studentsPanel(){
  const rows=L.filter(s=>(ADM.filter==='all'||grp(s)===ADM.filter)&&(!q||[s.name,s.email,s.phone].join(' ').toLowerCase().includes(q)));
  $('#apanel').innerHTML=`<div class="stats">${[['pending','Waiting','مستنيين'],['active','Active','مشتركين'],['expired','Ended','خلص'],['blocked','Paused','متوقف'],['all','All','الكل']].map(([k,n,a])=>`<button class="stat ${ADM.filter===k?'on':''}" data-filter="${k}"><b>${cnt(k)}</b><span>${n} · ${a}</span></button>`).join('')}</div>
   <input class="search" id="aq" placeholder="Search name, Gmail or phone · ابحث" value="${H(ADM.q)}">
-  <div class="slist">${rows.map(s=>{const st=subOf(s),g=grp(s);return `<div class="srow" data-uid="${H(s.uid)}">
-   <div class="sinfo"><b>${H(s.name||'—')}</b><span dir="ltr">${H(s.email)}</span><span dir="ltr">📱 ${H(s.phone||'—')} ${s.phone?`<a href="${waLink(s.phone,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}</span><small>Joined ${fmtD(s.created)} · ${g==='active'?'until '+fmtD(st.until):g==='expired'?'ended '+fmtD(st.until):g}</small></div>
+  <div class="slist">${rows.map(s=>{const g=grp(s),sel=ADM.pk[s.uid]||PACKS[0].id,st=subOf(s,sel);return `<div class="srow" data-uid="${H(s.uid)}">
+   <div class="sinfo"><b>${H(s.name||'—')}</b><span dir="ltr">${H(s.email)}</span><span dir="ltr">📱 ${H(s.phone||'—')} ${s.phone?`<a href="${waLink(s.phone,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}</span><small>Joined ${fmtD(s.created)}</small><div class="pkst">${PACKS.map(k=>{const t=subOf(s,k.id);return `<span class="${t.active?'on':t.expired?'ex':''}">${H(k.name)} ${t.active?'✅ '+fmtD(t.until):t.expired?'⌛':'—'}</span>`;}).join('')}</div></div>
    <div class="sact"><span class="tag ${g}">${{pending:'⏳ Waiting',active:'✅ Active',expired:'⌛ Ended',blocked:'⛔ Paused'}[g]}</span>
-    <div class="abtns"><button data-give="30">+1 month</button><button data-give="90">+3 months</button><button data-give="365">+1 year</button><label class="dpick">Until <input type="date" data-until></label>
-    ${g==='active'?`<button class="warn" data-stop>Stop</button>`:''}${g==='blocked'?`<button data-unblock>Unpause</button>`:`<button class="warn" data-block>Pause</button>`}</div></div></div>`;}).join('')||'<p class="mut">No students here yet.</p>'}</div>`;
+    <div class="pksel">${PACKS.map(k=>`<button data-pk="${k.id}" class="${k.id===sel?'on':''}">${H(k.name)}</button>`).join('')}</div><div class="abtns"><button data-give="30">+1 month</button><button data-give="90">+3 months</button><button data-give="365">+1 year</button><label class="dpick">Until <input type="date" data-until></label>
+    ${st.active?`<button class="warn" data-stop>Stop ${H(PK(sel).name)}</button>`:''}${g==='blocked'?`<button data-unblock>Unpause</button>`:`<button class="warn" data-block>Pause</button>`}</div></div></div>`;}).join('')||'<p class="mut">No students here yet.</p>'}</div>`;
 }
-async function giveSub(uid,until){const s=ADM.list.find(x=>x.uid===uid);const up={status:'approved',sub:{on:true,until,by:email(),at:Date.now()}};await API.updateStudent(uid,up);Object.assign(s,up);toast(`✅ ${s.name||s.email} open until ${fmtD(until)}`);studentsPanel();}
+async function giveSub(uid,until){const s=ADM.list.find(x=>x.uid===uid),pk=ADM.pk[uid]||PACKS[0].id;const subs=Object.assign({},s.subs||{},{[pk]:{on:true,until,by:email(),at:Date.now()}});const up={status:'approved',subs};await API.updateStudent(uid,up);Object.assign(s,up);toast(`✅ ${s.name||s.email} · ${PK(pk).name} open until ${fmtD(until)}`);studentsPanel();}
 function filmsPanel(){
  $('#apanel').innerHTML=`<p class="mut ar">اختار الأفلام المجانية: شرحها بيتفتح لأي طالب سجّل بالجيميل من غير اشتراك (مناسب لسيشن الجمعة). الباقي بالاشتراك.</p>
   <div class="flist">${FILMS.map(f=>{const r=ready(f),fr=isFree(f);return `<div class="frow"><div class="fth">${media(f,'a'+f.id)}</div><div class="finfo"><b>${H(f.t)}</b><span>${H(f.lv)} · ${r?DATA(f.id).scenes.length+' scenes':'Coming soon'}</span></div>
@@ -330,10 +334,11 @@ document.addEventListener('click',async e=>{
  const at=c('[data-atab]');if(at){ADM.tab=at.dataset.atab;return admin();}
  const fl=c('[data-filter]');if(fl){ADM.filter=fl.dataset.filter;return studentsPanel();}
  const row=c('.srow');if(row&&c('button')){const uid=row.dataset.uid,s=ADM.list.find(x=>x.uid===uid);
-  const g=c('[data-give]');if(g){const st=subOf(s);const base=st.active&&st.until?st.until:Date.now();return giveSub(uid,base+(+g.dataset.give)*DAY);}
-  if(c('[data-stop]')){const up={sub:Object.assign({},s.sub,{on:false})};await API.updateStudent(uid,up);Object.assign(s,up);toast('Stopped');return studentsPanel();}
+  const pb=c('[data-pk]');if(pb){ADM.pk[uid]=pb.dataset.pk;return studentsPanel();}
+  const g=c('[data-give]');if(g){const st=subOf(s,ADM.pk[uid]||PACKS[0].id);const base=st.active&&st.until?st.until:Date.now();return giveSub(uid,base+(+g.dataset.give)*DAY);}
+  if(c('[data-stop]')){const pk=ADM.pk[uid]||PACKS[0].id;const subs=Object.assign({},s.subs||{});subs[pk]=Object.assign({},subs[pk],{on:false});const up={subs};await API.updateStudent(uid,up);Object.assign(s,up);toast('Stopped');return studentsPanel();}
   if(c('[data-block]')){if(!confirm('Pause this account?'))return;await API.updateStudent(uid,{status:'blocked'});s.status='blocked';return studentsPanel();}
-  if(c('[data-unblock]')){const up={status:(s.sub&&s.sub.on)?'approved':'pending'};await API.updateStudent(uid,up);Object.assign(s,up);return studentsPanel();}}
+  if(c('[data-unblock]')){const up={status:anyActive(Object.assign({},s,{status:'approved'}))?'approved':'pending'};await API.updateStudent(uid,up);Object.assign(s,up);return studentsPanel();}}
  const fv=c('[data-free]');if(fv){const id=fv.dataset.free;const L=SET.freeFilms=SET.freeFilms||[];const i=L.indexOf(id);if(i<0)L.push(id);else L.splice(i,1);await API.savePublic();toast(i<0?'🎁 Free now':'🎟️ Paid now');return filmsPanel();}
  const dp=c('[data-delph]');if(dp){SET.phones.splice(+dp.dataset.delph,1);await API.savePublic();return settingsPanel();}
  const ds=c('[data-delst]');if(ds){STAFF.splice(+ds.dataset.delst,1);await API.saveStaff();return settingsPanel();}

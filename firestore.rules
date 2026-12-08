@@ -17,11 +17,12 @@ service cloud.firestore {
       allow read: if isStaff() || (signedIn() && request.auth.uid == uid);
       // a student creates their own record as "pending" with no subscription
       allow create: if isStaff() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.status == 'pending' && !('sub' in request.resource.data));
+        && request.resource.data.status == 'pending' && !('sub' in request.resource.data) && !('subs' in request.resource.data));
       // a student may edit name/phone/progress, never status or subscription
       allow update: if isStaff() || (signedIn() && request.auth.uid == uid
         && request.resource.data.status == resource.data.status
-        && request.resource.data.get('sub', null) == resource.data.get('sub', null));
+        && request.resource.data.get('sub', null) == resource.data.get('sub', null)
+        && request.resource.data.get('subs', null) == resource.data.get('subs', null));
       allow delete: if isOwner();
     }
   }
