@@ -184,10 +184,10 @@ function scenePage(){
    <div class="tabs stabs">${TABS.map(([k,n,a])=>`<button data-tab="${k}" aria-selected="${k===sceneTab}">${n}<small class="arx ar"> ${a}</small></button>`).join('')}</div>
    <div id="panel"></div>
    <div class="snav">${cur>0?`<a class="btn ghost" href="#film/${film.id}/${cur}">← Scene ${cur}</a>`:'<span></span>'}${cur<D.scenes.length-1?`<a class="btn red" href="#film/${film.id}/${cur+2}">Scene ${cur+2} →</a>`:''}</div></section>`);
- SP=null;loadYT().then(()=>{if(!$('#ytp'))return;SP=new YT.Player('ytp',{videoId:s.yt,playerVars:{cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1,modestbranding:1}});});
+ SP=null;loadYT().then(()=>{if(!$('#ytp'))return;SP=new YT.Player('ytp',{videoId:s.yt,playerVars:Object.assign({cc_load_policy:1,cc_lang_pref:'en',rel:0,playsinline:1,modestbranding:1},s.st?{start:s.st}:{},s.en?{end:s.en}:{})});});
  panel();
 }
-function clipOf(type,i){const c=SET.clips[`${film.id}/${cur+1}/${type}/${i}`]||(type==='expr'?SET.clips[`${film.id}/${cur+1}/${i}`]:null);return c&&c[0]!=null&&c[1]!=null?c:null;}
+function clipOf(type,i){const sc=DATA(film.id).scenes[cur]||{};const c=SET.clips[`${film.id}/${cur+1}/${type}/${i}`]||(type==='expr'?SET.clips[`${film.id}/${cur+1}/${i}`]:null)||(sc.cl||{})[`${type}/${i}`];return c&&c[0]!=null&&c[1]!=null?c:null;}
 function hearIt(type,i){const c=clipOf(type,i);if(!c||!SP||!SP.seekTo)return toast('Loading the video…');
  clearTimeout(spTimer);SP.seekTo(Math.max(0,c[0]-0.3),true);SP.playVideo();$('.vwrap').scrollIntoView({behavior:'smooth',block:'start'});
  spTimer=setTimeout(()=>{try{SP.pauseVideo()}catch(e){}},(c[1]-c[0]+0.8)*1000);}
@@ -211,7 +211,7 @@ function panel(){
  if(t==='words')P.innerHTML=`<div class="cards">${s.words.map(([w,ipa,l,ar,def,ex],i)=>`<div class="wc" style="--c:${LVC[l][1]}"><button class="say" data-say="${H(w)}" aria-label="Listen to ${H(w)}">🔊</button><div class="ipa">${LVC[l][0]}</div><div class="w">${H(w)}</div><div class="ipa">${H(ipa)}</div><p class="def">${H(def)}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(ex)}</p>${hearBtn('words',i)}</div>`).join('')}</div>`;
  if(t==='expr'||t==='slang'||t==='idioms'){const L=s[t]||[];P.innerHTML=L.length?`<div class="cards">${L.map(([e,ar,def,use,line],i)=>`<div class="wc ec" style="--c:${t==='slang'?'#ff6b81':t==='idioms'?'#a34cff':'#ffc85c'}"><button class="say" data-say="${H(e)}" aria-label="Listen">🔊</button><div class="w">${H(e)}</div>${line?`<div class="line"><span>🎬 In the scene</span>“${H(line)}”</div>`:''}<p class="def">${H(def)}</p><p class="ar arx">${H(ar)}</p><p class="ex">${H(use)}</p>${hearBtn(t,i)}</div>`).join('')}</div>`:'<p class="mut">Nothing here for this scene.</p>';}
  if(t==='gram')P.innerHTML=`<div class="gg">${s.gram.map(g=>`<div class="gc"><small>${g.lv}</small><h3>${H(g.t)}</h3><p>${H(g.d)}</p><table>${g.rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join('')}</table><div class="tip">${H(g.tip)}</div></div>`).join('')}</div>`;
- if(t==='speak'){const sp=s.speak;P.innerHTML=`<div class="gg">${[['Easy',sp.easy],['Medium',sp.med],['Advanced',sp.adv]].map(([n,a])=>`<div class="gc"><h3>${n}</h3><ul>${a.map(x=>`<li>${H(x)}</li>`).join('')}</ul></div>`).join('')}<div class="gc role"><h3>Role-play: ${H(sp.role[0])}</h3><ul>${sp.role.slice(1).map(x=>`<li>${H(x)}</li>`).join('')}</ul></div></div>`;}
+ if(t==='speak'){const sp=s.speak;P.innerHTML=`<div class="gg">${[['Easy',sp.easy],['Medium',sp.med],['Advanced',sp.adv]].map(([n,a])=>`<div class="gc"><h3>${n}</h3><ul>${a.map(x=>`<li>${H(x)}</li>`).join('')}</ul></div>`).join('')}${sp.role?`<div class="gc role"><h3>Role-play: ${H(sp.role[0])}</h3><ul>${sp.role.slice(1).map(x=>`<li>${H(x)}</li>`).join('')}</ul></div>`:''}</div>`;}
  if(t==='quiz'){score=0;const best=progOf(film.id,cur+1);P.innerHTML=`<div class="qh"><span id="score">0 / ${s.quiz.length}</span>${best!=null?`<small>Best: ${best}%</small>`:''}<button class="btn blue" id="qReset">Start again</button></div>${s.quiz.map((x,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${H(x[0])}</p><div class="opts">${x[1].map((o,j)=>`<button data-j="${j}">${H(o)}</button>`).join('')}</div><div class="fb"></div></div>`).join('')}`;}
 }
 function answer(btn){
