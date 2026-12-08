@@ -97,6 +97,15 @@ const ready=f=>!!DATA(f.id);
 function poster(f,k){const r=ready(f);return `<a class="poster ${r?'':'soon'}" href="#film/${f.id}" data-film="${f.id}">${art(f.art,f.c,f.id+(k||''))}<span class="pk ${r?'':'gray'}">${r?'Now showing':'Coming soon'}</span><div class="pt"><h3>${H(f.t)}</h3><span>${H(f.lv)} · ${f.y}</span></div></a>`;}
 function heroBg(f,k){return `<div class="hbg" style="background:radial-gradient(60% 80% at 78% 30%,${f.c[1]}88,transparent 70%),linear-gradient(180deg,${f.c[0]},#0c0c11)"></div><div class="hposter">${art(f.art,f.c,k)}<b>${H(f.t)}</b></div>`;}
 
+/* ---------- cinema background: a slow wall of film posters ---------- */
+function posterWall(){
+ const cols=[0,1,2,3,4,5,6].map(c=>{const list=FILMS.slice(c%FILMS.length).concat(FILMS.slice(0,c%FILMS.length));
+  const col=list.concat(list).map((f,i)=>`<div class="wp">${art(f.art,f.c,'w'+c+'_'+i)}<b>${H(f.t)}</b></div>`).join('');
+  return `<div class="wcol ${c%2?'up':'down'}" style="--d:${60+c*9}s">${col}</div>`;}).join('');
+ return `<div class="wall" aria-hidden="true"><div class="wtrack">${cols}</div></div><div class="wshade" aria-hidden="true"></div>`;
+}
+function marquee(t){return `<div class="marq"><span class="bulbs"></span><b>${H(t)}</b><span class="bulbs"></span></div>`;}
+const seats=`<svg class="seats" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">${[...Array(2)].map((_,r)=>[...Array(24)].map((_,i)=>`<path d="M${i*50+(r?25:0)+4} ${120-r*44}v-34q0-12 12-12h18q12 0 12 12v34z" fill="${r?'#120c16':'#1a1020'}"/>`).join('')).join('')}</svg>`;
 /* ---------- shell ---------- */
 function topBar(){
  const ini=(PROFILE&&PROFILE.name||email()||'?').trim().charAt(0).toUpperCase();
@@ -106,13 +115,13 @@ function topBar(){
   ${USER?`<button class="avatar" id="meBtn" aria-label="My account">${H(ini)}</button>`:`<button class="pill white" id="signIn">Sign in</button>`}</header>
   ${ONLINE?'':`<div class="demo ar">وضع تجربة: لسه مفيش Firebase متوصل، والداتا بتتحفظ في المتصفح ده بس.</div>`}`;
 }
-function shell(inner){app.innerHTML=`<div class="mv ${arOn()?'':'noar'}">${topBar()}${inner}<footer class="foot">Lingo Planet Movies · Learn English through movies · Diaa Magdy</footer></div>`;window.scrollTo(0,0);}
+function shell(inner){app.innerHTML=`${posterWall()}<div class="mv ${arOn()?'':'noar'}">${topBar()}${inner}<footer class="foot">Lingo Planet Movies · Learn English through movies · Diaa Magdy</footer></div>`;window.scrollTo(0,0);}
 
 /* ---------- pages ---------- */
 function library(){
  const f=FILMS.find(ready)||FILMS[0];const last=LS.get('lpm-last',null),lf=last&&FD(last.f),ld=lf&&DATA(lf.id);
- shell(`<section class="hero lib">${heroBg(f,'hero')}<div class="htxt">
-   <span class="badge">Featured film</span><h1>${H(f.t)}</h1>
+ shell(`<section class="hero lib">${heroBg(f,'hero')}<div class="beams"></div>${seats}<div class="htxt">
+   ${marquee('Now showing')}<span class="badge">Featured film</span><h1>${H(f.t)}</h1>
    <div class="meta"><b>${H(f.lv)}</b><span>${H(f.st)} · ${f.y}</span>${DATA(f.id)?`<span>${DATA(f.id).scenes.length} scenes</span>`:''}<span>English subtitles</span></div>
    <p>${H(f.blurb)}</p><p class="ar arx">${H(f.ar)}</p>
    <div class="btns"><a class="btn white" href="#film/${f.id}">▶ Start the film</a>${USER?'':`<button class="btn ghost" id="signIn2">Sign in</button>`}</div></div></section>
@@ -127,7 +136,7 @@ function library(){
 }
 function filmPage(){
  const D=DATA(film.id),s=D.scenes[cur];LS.set('lpm-last',{f:film.id,s:cur});
- shell(`<section class="hero">${heroBg(film,'fh')}<div class="htxt">
+ shell(`<section class="hero">${heroBg(film,'fh')}<div class="beams"></div>${seats}<div class="htxt">
    <a class="back" href="#">← All films</a>
    <span class="badge">Scene ${cur+1} of ${D.scenes.length}</span><h1>${H(film.t)}</h1>
    <div class="meta"><b>${H(film.lv)}</b><span>${H(film.st)} · ${film.y}</span><span>English subtitles</span></div>

@@ -134,3 +134,32 @@ input,select{font:inherit;font-size:16px}
 .foot{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:24px 16px;text-align:center;margin-top:20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:460px){.hm{display:none}.brand{font-size:15px;gap:7px}.brand i{width:28px;height:28px}.stats{grid-template-columns:repeat(2,1fr)}}
+/* ===== cinema vibes ===== */
+body{background:#07070b}
+.wall{position:fixed;inset:-10%;z-index:0;overflow:hidden;pointer-events:none}
+.wtrack{display:flex;gap:18px;justify-content:center;rotate:-9deg;height:100%}
+.wcol{display:flex;flex-direction:column;gap:18px;width:170px;flex:none;animation:wall var(--d) linear infinite}
+.wcol.up{animation-direction:reverse}
+@keyframes wall{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.wp{position:relative;flex:none;aspect-ratio:2/3;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.wp svg{position:absolute;inset:0;width:100%;height:100%}
+.wp b{position:absolute;left:10px;right:10px;bottom:10px;font-family:Fredoka,sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 2px 6px #000}
+.wshade{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(80% 70% at 30% 35%,rgba(7,7,11,.78),rgba(7,7,11,.45) 75%),linear-gradient(180deg,rgba(7,7,11,.25),rgba(7,7,11,.8))}
+.mv{position:relative;z-index:1}
+.mv .sec{background:linear-gradient(180deg,transparent,rgba(7,7,11,.35))}
+.top{background:rgba(7,7,11,.82)}
+.hero{border-bottom:1px solid rgba(255,200,92,.15)}
+.hbg{opacity:.5}
+.beams{position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 200deg at 18% -10%,transparent 0 8deg,rgba(255,236,190,.10) 12deg,transparent 22deg 360deg),conic-gradient(from 140deg at 82% -10%,transparent 0 8deg,rgba(255,236,190,.08) 13deg,transparent 22deg 360deg);mix-blend-mode:screen}
+.seats{position:absolute;left:0;right:0;bottom:0;width:100%;height:80px;pointer-events:none;opacity:.95}
+.marq{display:flex;width:max-content;align-items:center;gap:10px;margin-bottom:12px;padding:6px 14px;border-radius:8px;background:#1a0f05;border:2px solid #ffc85c;box-shadow:0 0 18px rgba(255,200,92,.35),inset 0 0 12px rgba(255,200,92,.15)}
+.marq b{font-family:Fredoka,sans-serif;font-size:15px;letter-spacing:3px;text-transform:uppercase;color:#ffe2a1;text-shadow:0 0 8px rgba(255,200,92,.8)}
+.bulbs{width:38px;height:8px;background:radial-gradient(circle,#ffe7a8 0 3px,transparent 3.5px) 0 0/10px 8px repeat-x;animation:bulb 1.2s steps(2) infinite}
+@keyframes bulb{50%{filter:brightness(.45)}}
+.sec h2{display:flex;align-items:center;gap:12px}
+.sec h2::before{content:"";width:22px;height:16px;flex:none;border-radius:3px;background:linear-gradient(90deg,var(--red) 0 100%);-webkit-mask:radial-gradient(circle at 4px 4px,transparent 2px,#000 2.5px) 0 0/8px 8px;mask:radial-gradient(circle at 4px 4px,transparent 2px,#000 2.5px) 0 0/8px 8px}
+.poster{box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+.poster:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 20px 40px rgba(0,0,0,.7),0 0 24px rgba(226,59,78,.35)}
+@media(max-width:700px){.wcol{width:120px}.wp b{font-size:12px}.seats{height:50px}}
+@media(prefers-reduced-motion:reduce){.wcol,.bulbs{animation:none}}
+.mv .sec:not(.hero){background:linear-gradient(180deg,rgba(7,7,11,.55),rgba(7,7,11,.75))}
