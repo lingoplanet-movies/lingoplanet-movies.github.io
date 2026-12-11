@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>LPM voice maker</title>
+<style>body{font:16px system-ui;background:#111;color:#eee;padding:20px}#log{white-space:pre-wrap;font:13px monospace}</style></head><body>
+<h2>Lingo Planet Movies · voice maker</h2><div id="st">starting…</div><div id="log"></div>
+<script type="module">
+const st=document.getElementById('st'),log=m=>document.getElementById('log').textContent=m;
+window.VM={state:'loading',done:0,total:0,err:null,parts:0};
+try{
+ const { KokoroTTS } = await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm");
+ st.textContent='downloading model…';
+ const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm",progress_callback:p=>{if(p.progress)log('model '+Math.round(p.progress)+'%')}});
+ const items=await (await fetch('items.json?x='+Date.now())).json();
+ VM.total=items.length;VM.state='generating';
+ const out={};const b64=async blob=>{const b=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+ const dl=(obj,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();};
+ let part={},n=0;
+ for(const it of items){
+  const audio=await tts.generate(it.t,{voice:"af_heart",speed:it.t.length>60?1:0.92});
+  part[it.k]=await b64(audio.toBlob());VM.done++;n++;
+  st.textContent=`${VM.done} / ${VM.total}  ·  ${it.t}`;
+  if(n===120){VM.parts++;dl(part,'lpm-voice-part'+VM.parts+'.json');part={};n=0;}
+ }
+ if(n){VM.parts++;dl(part,'lpm-voice-part'+VM.parts+'.json');}
+ VM.state='done';st.textContent='DONE · '+VM.done+' files in '+VM.parts+' parts';
+}catch(e){VM.state='error';VM.err=String(e&&e.stack||e);st.textContent='ERROR '+VM.err;}
+</script></body></html>
