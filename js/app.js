@@ -73,7 +73,10 @@ const fmtT=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400);}
 function modal(html,wide){$('#mbody').innerHTML=html;$('#modal').classList.toggle('wide',!!wide);$('#modal').classList.add('on');}
 function closeModal(){$('#modal').classList.remove('on');$('#mbody').innerHTML='';}
-function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-US/.test(v.lang)&&/female|samantha|google us/i.test(v.name));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+const FEM=['Microsoft Aria Online (Natural)','Microsoft Jenny Online (Natural)','Microsoft Ava Online (Natural)','Microsoft Emma Online (Natural)','Google US English','Samantha','Ava','Allison','Susan','Microsoft Aria','Microsoft Jenny','Microsoft Zira','Karen','Moira','Tessa','Google UK English Female'];
+function femVoice(){const V=speechSynthesis.getVoices();for(const n of FEM){const v=V.find(v=>v.name===n||v.name.startsWith(n));if(v)return v}return V.find(v=>/^en/.test(v.lang)&&/female|woman|aria|jenny|ava|emma|samantha|zira|susan|allison/i.test(v.name))||V.find(v=>/en-US/.test(v.lang))||null}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}
+function say(t,o){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=(o&&o.rate)||.95;u.pitch=(o&&o.pitch)||1.05;const v=femVoice();if(v){u.voice=v;u.lang=v.lang}speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 const ytUrl=(id,s)=>`https://www.youtube.com/watch?v=${id}${s?'&t='+Math.floor(s)+'s':''}`;
 const ytEmbed=(id,s,e)=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&cc_load_policy=1&cc_lang_pref=en&rel=0&modestbranding=1&playsinline=1${s!=null?'&start='+Math.floor(s):''}${e!=null?'&end='+Math.ceil(e):''}`;
 function play(id,s,e,title){$('#pbox').innerHTML=`<iframe src="${ytEmbed(id,s,e)}" title="${H(title||'Scene')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;$('#player').classList.add('on');}
@@ -144,11 +147,11 @@ let SP=null,spTimer=null,sceneTab='words';
 function welcome(){
  if(sessionStorage.getItem('lpm-hi'))return;
  const w=document.createElement('div');w.className='hello';
- w.innerHTML=`<div class="cur l"></div><div class="cur r"></div><div class="hin"><div class="marq"><span class="bulbs"></span><b>NOW SHOWING</b><span class="bulbs"></span></div><div class="hlogo"><i>▶</i>Lingo Planet <em>Movies</em></div><p class="ar">اتعلم إنجليزي من الأفلام</p><button class="btn red" id="enter">🎬 Let's watch!</button></div>`;
+ w.innerHTML=`<div class="cur l"></div><div class="cur r"></div><div class="hin"><div class="marq"><span class="bulbs"></span><b>NOW SHOWING</b><span class="bulbs"></span></div><div class="hlogo"><i>▶</i>Lingo Planet <em>Movies</em></div><p class="hl">Your favorite movies.<br><b>Your new English.</b></p><p class="ar">اتفرج… افهم… واتكلم زي أبطال الأفلام</p><button class="btn red" id="enter">🎬 Let's watch!</button></div>`;
  document.body.appendChild(w);
  w.querySelector('#enter').onclick=()=>{try{sessionStorage.setItem('lpm-hi','1')}catch(e){}
   try{const A=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0,A.currentTime+i*.12);g.gain.linearRampToValueAtTime(.18,A.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+i*.12+.6);o.connect(g).connect(A.destination);o.start(A.currentTime+i*.12);o.stop(A.currentTime+i*.12+.7);});}catch(e){}
-  setTimeout(()=>say('Welcome to Lingo Planet Movies! Lights, camera… English!'),500);
+  setTimeout(()=>say("Hey, welcome to Lingo Planet Movies! Grab your popcorn… because today, your favorite movies are going to make you speak English like a star.",{rate:1,pitch:1.08}),500);
   w.classList.add('open');setTimeout(()=>{w.remove();if(USER)goalAsk();},1600);};
 }
 function home(){
