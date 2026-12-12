@@ -378,9 +378,26 @@ function studentsPanel(){
   <div class="slist">${rows.map(s=>{const g=grp(s),sel=ADM.pk[s.uid]||PACKS[0].id,st=subOf(s,sel);return `<div class="srow" data-uid="${H(s.uid)}">
    <div class="sinfo"><b>${H(s.name||'—')}</b><span dir="ltr">${H(s.email)}</span><span dir="ltr">📱 ${H(s.phone||'—')} ${s.phone?`<a href="${waLink(s.phone,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}</span><small>Joined ${fmtD(s.created)}</small><div class="pkst">${PACKS.map(k=>{const t=subOf(s,k.id);return `<span class="${t.active?'on':t.expired?'ex':''}">${H(k.name)} ${t.active?'✅ '+fmtD(t.until):t.expired?'⌛':'—'}</span>`;}).join('')}</div></div>
    <div class="sact"><span class="tag ${g}">${{pending:'⏳ Waiting',active:'✅ Active',expired:'⌛ Ended',blocked:'⛔ Paused'}[g]}</span>
-    <div class="pksel">${PACKS.map(k=>`<button data-pk="${k.id}" class="${k.id===sel?'on':''}">${H(k.name)}</button>`).join('')}</div><div class="abtns"><button data-give="30">+1 month</button><button data-give="90">+3 months</button><button data-give="365">+1 year</button><label class="dpick">Until <input type="date" data-until></label>
-    ${st.active?`<button class="warn" data-stop>Stop ${H(PK(sel).name)}</button>`:''}${g==='blocked'?`<button data-unblock>Unpause</button>`:`<button class="warn" data-block>Pause</button>`}</div></div></div>`;}).join('')||'<p class="mut">No students here yet.</p>'}</div>`;
+    <div class="abtns"><button class="acc" data-access>🔑 Open levels · افتح مستويات</button>${g==='blocked'?`<button data-unblock>Unpause</button>`:`<button class="warn" data-block>Pause</button>`}</div></div></div>`;}).join('')||'<p class="mut">No students here yet.</p>'}</div>`;
 }
+
+/* ---------- level access editor ---------- */
+const DUR=[[7,'1 week','أسبوع'],[30,'1 month','شهر'],[60,'2 months','شهرين'],[90,'3 months','٣ شهور'],[180,'6 months','٦ شهور'],[365,'1 year','سنة']];
+let ACC=null;
+function accessModal(uid){const s=ADM.list.find(x=>x.uid===uid);ACC={uid,sel:PACKS.map(k=>!subOf(s,k.id).active?false:false),dur:30,date:'',mode:'extend'};accessDraw();}
+function accessDraw(){const s=ADM.list.find(x=>x.uid===ACC.uid);
+ modal(`<div class="accm"><h2>🔑 ${H(s.name||s.email)}</h2><p class="mut" dir="ltr">${H(s.email)}</p>
+ <h3>1. Which levels? · أنهي مستويات؟</h3><div class="acclv">${PACKS.map((k,i)=>{const t=subOf(s,k.id);return `<label class="acck ${ACC.sel[i]?'on':''}" style="--lc:${k.c}"><input type="checkbox" data-accsel="${i}" ${ACC.sel[i]?'checked':''}><b>${H(k.name)}</b><span class="ar">${H(k.ar)}</span><small>${t.active?'✅ open until '+fmtD(t.until):t.expired?'⌛ ended '+fmtD(t.until):'— closed · مقفول'}</small>${t.active?`<button class="lnkx" data-accstop="${k.id}">Stop · اقفل</button>`:''}</label>`}).join('')}</div>
+ <button class="lnkx" data-accall>✔ Select all 3 levels · اختار الكل</button>
+ <h3>2. For how long? · لمدة قد إيه؟</h3><div class="accd">${DUR.map(([d,n,ar])=>`<button data-accdur="${d}" class="${ACC.dur===d&&!ACC.date?'on':''}"><b>${n}</b><span class="ar">${ar}</span></button>`).join('')}</div>
+ <label class="accdate">or until a date · أو لحد تاريخ: <input type="date" id="accDate" value="${ACC.date}"></label>
+ <div class="accmode"><label><input type="radio" name="accm" value="extend" ${ACC.mode==='extend'?'checked':''}> Add to current time · زوّد على المدة الحالية</label><label><input type="radio" name="accm" value="today" ${ACC.mode==='today'?'checked':''}> Start from today · من النهارده</label></div>
+ <div class="accsum" id="accSum">${accSummary()}</div>
+ <div class="accbtn"><button class="btn red" data-accsave>Save · احفظ</button><button class="btn ghost" data-accclose>Cancel</button></div></div>`);}
+function accUntil(pk){const s=ADM.list.find(x=>x.uid===ACC.uid);if(ACC.date)return new Date(ACC.date+'T23:59:00').getTime();const t=subOf(s,pk);const base=ACC.mode==='extend'&&t.active&&t.until?t.until:Date.now();return base+ACC.dur*DAY;}
+function accSummary(){const L=PACKS.filter((k,i)=>ACC.sel[i]);if(!L.length)return '<span class="mut">Choose at least one level · اختار مستوى</span>';return L.map(k=>`✅ <b>${H(k.name)}</b> → until <b>${fmtD(accUntil(k.id))}</b>`).join('<br>');}
+async function accSave(){const s=ADM.list.find(x=>x.uid===ACC.uid);const L=PACKS.filter((k,i)=>ACC.sel[i]);if(!L.length)return toast('اختار مستوى الأول');const subs=Object.assign({},s.subs||{});L.forEach(k=>subs[k.id]={on:true,until:accUntil(k.id),by:email(),at:Date.now()});const up={status:'approved',subs};await API.updateStudent(ACC.uid,up);Object.assign(s,up);closeModal();toast(`✅ ${s.name||s.email}: ${L.map(k=>k.name).join(' + ')}`);studentsPanel();}
+async function accStop(pk){const s=ADM.list.find(x=>x.uid===ACC.uid);if(!confirm('Close '+PK(pk).name+'?'))return;const subs=Object.assign({},s.subs||{});subs[pk]=Object.assign({},subs[pk],{on:false});await API.updateStudent(ACC.uid,{subs});s.subs=subs;accessDraw();studentsPanel();}
 async function giveSub(uid,until){const s=ADM.list.find(x=>x.uid===uid),pk=ADM.pk[uid]||PACKS[0].id;const subs=Object.assign({},s.subs||{},{[pk]:{on:true,until,by:email(),at:Date.now()}});const up={status:'approved',subs};await API.updateStudent(uid,up);Object.assign(s,up);toast(`✅ ${s.name||s.email} · ${PK(pk).name} open until ${fmtD(until)}`);studentsPanel();}
 function filmsPanel(){
  $('#apanel').innerHTML=`<p class="mut ar">اختار الأفلام المجانية: شرحها بيتفتح لأي طالب سجّل بالجيميل من غير اشتراك (مناسب لسيشن الجمعة). الباقي بالاشتراك.</p>
@@ -469,11 +486,15 @@ document.addEventListener('click',async e=>{
  const at=c('[data-atab]');if(at){ADM.tab=at.dataset.atab;return admin();}
  const fl=c('[data-filter]');if(fl){ADM.filter=fl.dataset.filter;return studentsPanel();}
  const row=c('.srow');if(row&&c('button')){const uid=row.dataset.uid,s=ADM.list.find(x=>x.uid===uid);
-  const pb=c('[data-pk]');if(pb){ADM.pk[uid]=pb.dataset.pk;return studentsPanel();}
+  if(c('[data-access]'))return accessModal(uid);
   const g=c('[data-give]');if(g){const st=subOf(s,ADM.pk[uid]||PACKS[0].id);const base=st.active&&st.until?st.until:Date.now();return giveSub(uid,base+(+g.dataset.give)*DAY);}
   if(c('[data-stop]')){const pk=ADM.pk[uid]||PACKS[0].id;const subs=Object.assign({},s.subs||{});subs[pk]=Object.assign({},subs[pk],{on:false});const up={subs};await API.updateStudent(uid,up);Object.assign(s,up);toast('Stopped');return studentsPanel();}
   if(c('[data-block]')){if(!confirm('Pause this account?'))return;await API.updateStudent(uid,{status:'blocked'});s.status='blocked';return studentsPanel();}
   if(c('[data-unblock]')){const up={status:anyActive(Object.assign({},s,{status:'approved'}))?'approved':'pending'};await API.updateStudent(uid,up);Object.assign(s,up);return studentsPanel();}}
+ if(c('[data-accsave]'))return accSave();if(c('[data-accclose]'))return closeModal();
+ const as=c('[data-accstop]');if(as){e.preventDefault();return accStop(as.dataset.accstop);}
+ if(c('[data-accall]')){ACC.sel=PACKS.map(()=>true);return accessDraw();}
+ const ad=c('[data-accdur]');if(ad){ACC.dur=+ad.dataset.accdur;ACC.date='';return accessDraw();}
  const fv=c('[data-free]');if(fv){const id=fv.dataset.free;const L=SET.freeFilms=SET.freeFilms||[];const i=L.indexOf(id);if(i<0)L.push(id);else L.splice(i,1);await API.savePublic();toast(i<0?'🎁 Free now':'🎟️ Paid now');return filmsPanel();}
  const dp=c('[data-delph]');if(dp){SET.phones.splice(+dp.dataset.delph,1);await API.savePublic();return settingsPanel();}
  const ds=c('[data-delst]');if(ds){STAFF.splice(+ds.dataset.delst,1);await API.saveStaff();return settingsPanel();}
@@ -483,6 +504,9 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{if(e.target.id==='aq'){ADM.q=e.target.value;const p=e.target.selectionStart;studentsPanel();const n=$('#aq');n.focus();n.setSelectionRange(p,p);}});
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-until]')&&e.target.value){const uid=e.target.closest('.srow').dataset.uid;const d=new Date(e.target.value+'T23:59:00');giveSub(uid,d.getTime());}
+ if(e.target.matches('[data-accsel]')){ACC.sel[+e.target.dataset.accsel]=e.target.checked;return accessDraw();}
+ if(e.target.id==='accDate'){ACC.date=e.target.value;return accessDraw();}
+ if(e.target.name==='accm'){ACC.mode=e.target.value;return accessDraw();}
  if(e.target.id==='ceF'){ADM.ceFilm=e.target.value;ADM.ceScene=1;clipsPanel();}
  if(e.target.id==='ceS'){ADM.ceScene=+e.target.value;clipsPanel();}
 });
