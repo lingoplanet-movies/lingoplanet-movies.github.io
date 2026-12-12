@@ -355,3 +355,5 @@ body.wsmode{background:#e9e6f2}
 .accsum{margin-top:14px;padding:12px 14px;border-radius:14px;background:#3ecf8e18;border:1px solid #3ecf8e55;line-height:1.7}
 .accbtn{display:flex;gap:10px;margin-top:16px}
 .mbox{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+
+.q.gq{border:1px dashed #a34cff;background:rgba(163,76,255,.07)}.gtag{font-weight:800;color:#c79bff;margin-bottom:6px}.gtag small{display:block;font-weight:600;color:var(--mut,#aaa);font-size:.8em}.q.gq .hear{margin:2px 0 8px}.gexp{margin-top:6px;font-weight:600}.gexp b{color:#ffc85c}

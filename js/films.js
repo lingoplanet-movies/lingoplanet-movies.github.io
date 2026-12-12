@@ -11,11 +11,14 @@ window.FILMS=[
   ar:'سمكة مهرّج أب قلقان بيعدّي المحيط كله عشان يلاقي ابنه، ومعاه صاحبة بتنسى كل حاجة. إنجليزي بسيط وواضح ومضحك جدًا.'},
  {id:'migration',img:'img/films/duck-sunset.jpg',tag:'Take the leap',t:'Migration',y:2023,st:'Illumination',lv:'All levels',art:'sky',c:['#2b1d5c','#d9548a'],
   blurb:'A duck family that never left their little pond flies all the way to Jamaica. Family talk, travel English and a lot of laughs.',
-  ar:'عيلة بط عمرها ما سابت بركتها الصغيرة بتطير لحد جامايكا. كلام عيلة وإنجليزي سفر وضحك كتير.'}
+  ar:'عيلة بط عمرها ما سابت بركتها الصغيرة بتطير لحد جامايكا. كلام عيلة وإنجليزي سفر وضحك كتير.'},
+ {id:'kung-fu-panda',img:'img/films/panda-bamboo.jpg',tag:'There is no secret ingredient',t:'Kung Fu Panda',y:2008,st:'DreamWorks',lv:'All levels',art:'panda',c:['#2a1408','#b5541d'],
+  blurb:'A noodle-loving panda becomes the Dragon Warrior. Funny training scenes, wise masters and clear, simple English.',
+  ar:'باندا بيحب النودلز بيبقى محارب التنين. تدريب مضحك ومعلمين حكماء وإنجليزي بسيط وواضح.'}
 ];
 /* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
- {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo','migration']},
+ {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo','migration','kung-fu-panda']},
  {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:[]},
  {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
