@@ -8,11 +8,14 @@ window.FILMS=[
   ar:'ولد بيعرف إنه ساحر وبيروح مدرسة سحر. حصص وتعاويذ وأصحاب وإنجليزي بريطاني واضح.'},
  {id:'finding-nemo',img:'img/films/coral-reef.jpg',tag:'Just keep swimming',t:'Finding Nemo',y:2003,st:'Disney · Pixar',lv:'All levels',art:'sea',c:['#06345c','#0f7bb5'],
   blurb:'A worried clownfish dad crosses the whole ocean to find his son, with a friend who forgets everything. Simple, clear and very funny English.',
-  ar:'سمكة مهرّج أب قلقان بيعدّي المحيط كله عشان يلاقي ابنه، ومعاه صاحبة بتنسى كل حاجة. إنجليزي بسيط وواضح ومضحك جدًا.'}
+  ar:'سمكة مهرّج أب قلقان بيعدّي المحيط كله عشان يلاقي ابنه، ومعاه صاحبة بتنسى كل حاجة. إنجليزي بسيط وواضح ومضحك جدًا.'},
+ {id:'migration',img:'img/films/duck-sunset.jpg',tag:'Take the leap',t:'Migration',y:2023,st:'Illumination',lv:'All levels',art:'sky',c:['#2b1d5c','#d9548a'],
+  blurb:'A duck family that never left their little pond flies all the way to Jamaica. Family talk, travel English and a lot of laughs.',
+  ar:'عيلة بط عمرها ما سابت بركتها الصغيرة بتطير لحد جامايكا. كلام عيلة وإنجليزي سفر وضحك كتير.'}
 ];
 /* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
- {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo']},
+ {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo','migration']},
  {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:[]},
  {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
