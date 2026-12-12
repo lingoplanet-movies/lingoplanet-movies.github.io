@@ -5,11 +5,14 @@ window.FILMS=[
   ar:'أرنبة صغيرة بتبقى ظابطة في مدينة كبيرة وبتشتغل مع ثعلب ذكي. فيلم مضحك ومليان إنجليزي بنستخدمه كل يوم.'},
  {id:'harry-potter',img:'img/films/magic-hall.jpg',tag:'The magic begins',t:'Harry Potter',y:2001,st:'Warner Bros.',lv:'All levels',art:'magic',c:['#120d2e','#3b2a6b'],
   blurb:'A boy learns he is a wizard and goes to a school of magic. Classes, spells, friends and a lot of clear British English.',
-  ar:'ولد بيعرف إنه ساحر وبيروح مدرسة سحر. حصص وتعاويذ وأصحاب وإنجليزي بريطاني واضح.'}
+  ar:'ولد بيعرف إنه ساحر وبيروح مدرسة سحر. حصص وتعاويذ وأصحاب وإنجليزي بريطاني واضح.'},
+ {id:'finding-nemo',img:'img/films/coral-reef.jpg',tag:'Just keep swimming',t:'Finding Nemo',y:2003,st:'Disney · Pixar',lv:'All levels',art:'sea',c:['#06345c','#0f7bb5'],
+  blurb:'A worried clownfish dad crosses the whole ocean to find his son, with a friend who forgets everything. Simple, clear and very funny English.',
+  ar:'سمكة مهرّج أب قلقان بيعدّي المحيط كله عشان يلاقي ابنه، ومعاه صاحبة بتنسى كل حاجة. إنجليزي بسيط وواضح ومضحك جدًا.'}
 ];
 /* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
- {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter']},
+ {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo']},
  {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:[]},
  {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
