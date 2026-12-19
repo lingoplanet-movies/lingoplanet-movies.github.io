@@ -20,11 +20,14 @@ window.FILMS=[
   ar:'دب مؤدب في لندن بيتحبس في جريمة ما عملهاش. إنجليزي بريطاني واضح، وشغلانات يومية، وطيبة كتير.'},
  {id:'the-wild-robot',img:'img/films/wild-island.jpg',tag:'Kindness is a survival skill',t:'The Wild Robot',y:2024,st:'DreamWorks',lv:'Level 2',art:'film',c:['#0f3b4a','#e0864a'],
   blurb:'A helper robot wakes up on a wild island and becomes a mother to a little goose. Feelings, family and survival — in clear, modern English.',
-  ar:'روبوت مساعد بيصحى على جزيرة متوحشة وبيبقى أم لوزّة صغيرة. مشاعر وعيلة وبقاء — بإنجليزي حديث وواضح.'}
+  ar:'روبوت مساعد بيصحى على جزيرة متوحشة وبيبقى أم لوزّة صغيرة. مشاعر وعيلة وبقاء — بإنجليزي حديث وواضح.'},
+ {id:'inside-out',img:'img/films/emotion-orbs.jpg',tag:'Meet the little voices inside your head',t:'Inside Out',y:2015,st:'Disney · Pixar',lv:'Level 2',art:'film',c:['#2a2160','#ffc928'],
+  blurb:"Five emotions live inside a girl's head as she moves to a new city. Perfect English for talking about feelings, family and growing up.",
+  ar:'خمس مشاعر عايشين جوه دماغ بنت بتنقل لمدينة جديدة. إنجليزي ممتاز للكلام عن المشاعر والعيلة والكِبَر.'}
 ];
 /* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
  {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo','migration','kung-fu-panda']},
- {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2','the-wild-robot']},
+ {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2','the-wild-robot','inside-out']},
  {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
