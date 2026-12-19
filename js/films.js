@@ -26,11 +26,14 @@ window.FILMS=[
   ar:'خمس مشاعر عايشين جوه دماغ بنت بتنقل لمدينة جديدة. إنجليزي ممتاز للكلام عن المشاعر والعيلة والكِبَر.'},
  {id:'up',img:'img/films/sky-balloons.jpg',tag:'Adventure is out there',t:'Up',y:2009,st:'Disney · Pixar',lv:'Level 2',art:'film',c:['#3a7bd5','#ffb400'],
   blurb:'A grumpy old man flies his house away with balloons — and a little explorer comes along. Great English for adventure, friendship and kindness.',
-  ar:'رجل عجوز نكدي بيطير بيته بالبلالين — ومعاه مستكشف صغير. إنجليزي ممتاز للمغامرة والصداقة واللطف.'}
+  ar:'رجل عجوز نكدي بيطير بيته بالبلالين — ومعاه مستكشف صغير. إنجليزي ممتاز للمغامرة والصداقة واللطف.'},
+ {id:'ratatouille',img:'img/films/paris-kitchen.jpg',tag:'Anyone can cook',t:'Ratatouille',y:2007,st:'Disney · Pixar',lv:'Level 2',art:'film',c:['#14123a','#ffd36b'],
+  blurb:'A young cook with a big dream finds his place in the best kitchen in Paris. Great English for food, work, teamwork and following your dream.',
+  ar:'طباخ صغير عنده حلم كبير بيلاقي مكانه في أحسن مطبخ في باريس. إنجليزي ممتاز للأكل والشغل وروح الفريق وتحقيق الحلم.'}
 ];
 /* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
  {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo','migration','kung-fu-panda']},
- {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2','the-wild-robot','inside-out','up']},
+ {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2','the-wild-robot','inside-out','up','ratatouille']},
  {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
