@@ -17,11 +17,14 @@ window.FILMS=[
   ar:'باندا بيحب النودلز بيبقى محارب التنين. تدريب مضحك ومعلمين حكماء وإنجليزي بسيط وواضح.'},
  {id:'paddington-2',img:'img/films/london-night.jpg',tag:'If we are kind and polite, the world will be right',t:'Paddington 2',y:2017,st:'StudioCanal',lv:'Level 2',art:'london',c:['#1b2a4a','#c8202a'],
   blurb:'A polite bear in London is sent to prison for a crime he did not do. Clear British English, everyday jobs, and lots of kindness.',
-  ar:'دب مؤدب في لندن بيتحبس في جريمة ما عملهاش. إنجليزي بريطاني واضح، وشغلانات يومية، وطيبة كتير.'}
+  ar:'دب مؤدب في لندن بيتحبس في جريمة ما عملهاش. إنجليزي بريطاني واضح، وشغلانات يومية، وطيبة كتير.'},
+ {id:'the-wild-robot',img:'img/films/wild-island.jpg',tag:'Kindness is a survival skill',t:'The Wild Robot',y:2024,st:'DreamWorks',lv:'Level 2',art:'film',c:['#0f3b4a','#e0864a'],
+  blurb:'A helper robot wakes up on a wild island and becomes a mother to a little goose. Feelings, family and survival — in clear, modern English.',
+  ar:'روبوت مساعد بيصحى على جزيرة متوحشة وبيبقى أم لوزّة صغيرة. مشاعر وعيلة وبقاء — بإنجليزي حديث وواضح.'}
 ];
 /* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
  {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo','migration','kung-fu-panda']},
- {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2']},
+ {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2','the-wild-robot']},
  {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
