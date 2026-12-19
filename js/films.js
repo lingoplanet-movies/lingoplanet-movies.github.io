@@ -23,11 +23,14 @@ window.FILMS=[
   ar:'روبوت مساعد بيصحى على جزيرة متوحشة وبيبقى أم لوزّة صغيرة. مشاعر وعيلة وبقاء — بإنجليزي حديث وواضح.'},
  {id:'inside-out',img:'img/films/emotion-orbs.jpg',tag:'Meet the little voices inside your head',t:'Inside Out',y:2015,st:'Disney · Pixar',lv:'Level 2',art:'film',c:['#2a2160','#ffc928'],
   blurb:"Five emotions live inside a girl's head as she moves to a new city. Perfect English for talking about feelings, family and growing up.",
-  ar:'خمس مشاعر عايشين جوه دماغ بنت بتنقل لمدينة جديدة. إنجليزي ممتاز للكلام عن المشاعر والعيلة والكِبَر.'}
+  ar:'خمس مشاعر عايشين جوه دماغ بنت بتنقل لمدينة جديدة. إنجليزي ممتاز للكلام عن المشاعر والعيلة والكِبَر.'},
+ {id:'up',img:'img/films/sky-balloons.jpg',tag:'Adventure is out there',t:'Up',y:2009,st:'Disney · Pixar',lv:'Level 2',art:'film',c:['#3a7bd5','#ffb400'],
+  blurb:'A grumpy old man flies his house away with balloons — and a little explorer comes along. Great English for adventure, friendship and kindness.',
+  ar:'رجل عجوز نكدي بيطير بيته بالبلالين — ومعاه مستكشف صغير. إنجليزي ممتاز للمغامرة والصداقة واللطف.'}
 ];
 /* Levels: a student subscribes to a level; free films stay outside the lock. */
 window.PACKS=[
  {id:'p1',name:'Level 1',ar:'المستوى الأول',c:'#e23b4e',films:['zootopia','harry-potter','finding-nemo','migration','kung-fu-panda']},
- {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2','the-wild-robot','inside-out']},
+ {id:'p2',name:'Level 2',ar:'المستوى التاني',c:'#ffb020',films:['paddington-2','the-wild-robot','inside-out','up']},
  {id:'p3',name:'Level 3',ar:'المستوى التالت',c:'#7c5cff',films:[]}
 ];
