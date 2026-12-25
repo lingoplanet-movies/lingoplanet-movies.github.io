@@ -78,7 +78,7 @@ input,select{font:inherit;font-size:16px}
 .gc small{color:var(--soft);font-weight:800}.gc h3{font-size:22px;margin-bottom:6px}.gc p{margin:0}
 .gc ul{padding-inline-start:20px;margin:8px 0 0}.gc li{margin-bottom:6px}
 .gc table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
-.gc td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}.gc td:first-child{font-weight:800;white-space:nowrap;color:var(--gold)}
+.gc td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}.gc td:first-child{font-weight:800;color:var(--gold)}
 .gc .tip{margin-top:12px;background:rgba(76,125,255,.16);border-inline-start:3px solid var(--blue);padding:10px 12px;border-radius:6px;font-size:15px}
 .qh{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}.qh span{font-family:Fredoka,sans-serif;font-size:34px;color:var(--gold)}.qh small{color:var(--soft);font-weight:800;flex:1}
 .q{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}.q p{margin:0 0 10px;font-weight:800}
@@ -357,3 +357,14 @@ body.wsmode{background:#e9e6f2}
 .mbox{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
 
 .q.gq{border:1px dashed #a34cff;background:rgba(163,76,255,.07)}.gtag{font-weight:800;color:#c79bff;margin-bottom:6px}.gtag small{display:block;font-weight:600;color:var(--mut,#aaa);font-size:.8em}.q.gq .hear{margin:2px 0 8px}.gexp{margin-top:6px;font-weight:600}.gexp b{color:#ffc85c}
+
+.gc,.wc,.q,.opts button{overflow-wrap:anywhere;word-break:normal;min-width:0}
+.opts button{white-space:normal;text-align:start;padding:8px 16px;max-width:100%;line-height:1.35}
+.gc h3{line-height:1.25}
+.gsec{margin-top:12px}.gsec>b{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
+.gsec .ar{direction:rtl;text-align:right;line-height:1.7;margin:0;font-size:16px}
+.gform{background:rgba(255,200,92,.12);border:1px solid #ffc85c55;color:var(--gold);font-weight:800;border-radius:8px;padding:8px 10px;direction:ltr}
+.gsec .mut{margin:6px 0 0;font-size:14px;opacity:.8}
+.grow{border-top:1px solid var(--line);padding:8px 0}.grow span{display:block;font-weight:800;color:var(--gold);font-size:14px}.grow q{display:block;font-style:italic}
+.gex{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}.gex .say{float:none;position:static;flex:none;width:34px;height:34px}.gex .ar{font-size:14px;opacity:.85}
+.gc .tip{color:#e8ecff}
